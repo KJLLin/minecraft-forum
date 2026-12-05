@@ -116,7 +116,7 @@ export function Layout({ children }: { children: ReactNode }) {
             </Link>
 
             {user && user.role !== "user" && (
-              <Link to="/admin" className="icon-btn" aria-label="管理台" data-tip="管理台">
+              <Link to="/admin" className="icon-btn admin-entry" aria-label="管理台" data-tip="管理台">
                 <PixelIcon name="shield" size={20} />
               </Link>
             )}
