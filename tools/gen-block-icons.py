@@ -2,22 +2,22 @@
 import os
 from PIL import Image
 
-TEX = "public/textures"
+TEX = "public/textures/mc"
 OUT = "public/blocks"
 S = 64
 SRC = 16
 
-# Each icon: (top texture, side texture)
+# Each icon: (top texture, side texture) — original 16x16 block textures
 ICONS = {
-    "gold_block": ("gold_block", "gold_block"),
-    "grass": ("grass_top", "grass_side"),
-    "bricks": ("bricks", "bricks"),
-    "redstone_block": ("redstone_block", "redstone_block"),
-    "crafting_table": ("crafting_table_top", "planks"),
-    "lapis_block": ("lapis_block", "lapis_block"),
-    "bookshelf": ("planks", "bookshelf"),
-    "wool_blue": ("wool_blue", "wool_blue"),
-    "emerald_block": ("emerald_block", "emerald_block"),
+    "gold_block": ("gold-block", "gold-block"),
+    "grass": ("grass-side", "grass-side"),
+    "bricks": ("brick", "brick"),
+    "redstone_block": ("redstone-block", "redstone-block"),
+    "crafting_table": ("crafting-table-top", "crafting-table-side"),
+    "lapis_block": ("lapis-block", "lapis-block"),
+    "bookshelf": ("bookshelf", "bookshelf"),
+    "wool_blue": ("wool-blue", "wool-blue"),
+    "emerald_block": ("emerald-block", "emerald-block"),
     "stone": ("stone", "stone"),
 }
 

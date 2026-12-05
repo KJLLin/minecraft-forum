@@ -4,9 +4,12 @@
 
 整套东西跑在 **Cloudflare Workers + D1 + Workers Assets** 上，免费额度足够一个小社区起步：不需要服务器、不需要对象存储、不需要第三方数据库。
 
-> 非 Mojang 官方产品，与 Mojang / Microsoft 无关。所有贴图与图标均为本项目用脚本手绘生成，未使用游戏原始素材。
+> 非 Mojang 官方产品，与 Mojang / Microsoft 无关。
 >
-> 方块图标、材质与物品提示等控件参考了 [Astro Minecraft Theme](https://minecraft-theme.netlify.app) 的方块 / 物品视觉，贴图与实现均为本项目自己的。
+> GUI 贴图（面板 / 按钮 / 物品槽 / 滚动条）与方块贴图直接取自 Minecraft 原版资源，经由
+> [Astro Minecraft Theme](https://minecraft-theme.netlify.app) 镜像取得；来源与版权说明见
+> `public/ui/mc/SOURCE.md`、`public/textures/mc/SOURCE.md`。Minecraft 贴图版权属 Mojang / Microsoft，
+> 本项目为非商业的玩家作品，商用请自行替换素材。
 
 ![首页 · 夜间](docs/home-night.png)
 
@@ -47,7 +50,7 @@
 
 **界面**
 
-- 九宫格 GUI 控件：面板、按钮、物品槽、输入框全部走 `border-image` + 24×24 贴图拉伸（`tools/gen-gui.py` 生成 `public/ui/`），1px 硬边框、左上高光、右下投影和原版 GUI 一致，任意尺寸都不糊边
+- 原版九宫格控件：面板 / 按钮 / 物品槽 / 输入框 / 滚动条直接用 Minecraft 的 3×3–7×7 小贴图 `border-image` 拉伸（`43% 43% fill`、`33.5% 33.5%`、`10% 3%`），1px 黑描边 + 左上高光 + 右下投影，任意尺寸都是硬边；夜间主题用 `tools/recolor-ui.py` 把同一套像素按亮度重映射成深色
 - 物品栏式导航：8 个版块 + 发帖按钮，各自是一格带高光的物品槽
 - 八个版块各配一枚等轴测方块图标（草方块、金块、红砖、红石块、工作台、青金石、书架、羊毛），由 `tools/gen-block-icons.py` 从 16×16 程序化贴图预渲染，悬停显示 Minecraft 式物品提示
 - 版块列表做成 Minecraft 服务器列表：图标、MOTD、主题/回复数
@@ -165,7 +168,7 @@ npx wrangler d1 execute DB --remote --command "DELETE FROM users WHERE username 
 - **版块**：`migrations/0001_init.sql` 末尾的 `INSERT INTO categories`，改完重新迁移；已有库可直接 `wrangler d1 execute` 改数据。
 - **经验值 / 等级 / 称号**：`shared/game.ts`，前后端共用，改完两侧自动一致。
 - **主题色与贴图**：`src/styles.css` 顶部 `:root` 与 `:root[data-theme="day"]`；方块贴图在 `public/textures/`，可用 `python3 tools/gen-textures.py` 重新生成。
-- **GUI 边框**：`public/ui/` 下的 24×24 九宫格贴图（panel / slot / frame / frame-inset，日间夜间各一套 + 一枚彩色按钮用的半透明叠加边框），由 `python3 tools/gen-gui.py` 生成；切片值 `4 / 4px`，改 thickness 时同步改 `themes` 里的配色即可。
+- **GUI 贴图**：`public/ui/mc/`，切片值写在 `src/styles.css` 的 `--ui-*` 变量附近；夜间变体由 `python3 tools/recolor-ui.py` 生成（改 `GAIN` / `OFFSET` 即可整体调深浅）。
 - **像素图标**：`src/components/PixelIcon.tsx`，每个图标是 12×12 字符网格。
 - **密码迭代次数**：`worker/auth.ts` 的 `ITERATIONS`。
 
@@ -191,8 +194,9 @@ worker/                      Worker 路由、认证、帖子、用户、管理 A
 public/_headers              安全响应头与静态资源缓存策略
 public/robots.txt            robots（实际由 Worker 动态补全 Sitemap 域名）
 src/                         React 前端：页面、组件、样式
-public/textures/             程序化生成的 16×16 方块贴图（29 张）
-public/ui/                   九宫格 GUI 贴图（面板 / 物品槽 / 边框，日夜各一套）
+public/textures/             程序化生成的 16×16 方块贴图（29 张，背景纹理等场合仍在使用）
+public/textures/mc/          原版 16×16 方块贴图（图标与背景取色用）
+public/ui/mc/                原版 GUI 贴图（面板 / 按钮 / 槽位 / 滚动条，含夜间重映射版）
 public/blocks/               预渲染的 64×64 等轴测方块物品图标
 public/fonts/                Fusion Pixel + Monocraft（OFL 1.1）
 tools/                       贴图 / 图标 / GUI 边框 / 种子数据生成脚本

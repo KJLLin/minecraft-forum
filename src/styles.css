@@ -64,15 +64,25 @@
   --focus: #ffffff;
   --link: #9be57f;
   --texture-opacity: 0.05;
-  --texture: url("/textures/deepslate.png");
+  --texture: url("/textures/mc/stone.png");
   --header-a: #23232b;
   --header-b: #191920;
   --selection: #78c94f;
   --hero-dirt: #241a10;
-  --ui-frame: url("/ui/frame-night.png");
-  --ui-frame-inset: url("/ui/frame-inset-night.png");
-  --ui-panel: url("/ui/panel-night.png");
-  --ui-slot: url("/ui/slot-night.png");
+  --ui-panel: url("/ui/mc/panel-dark.png");
+  --ui-slot: url("/ui/mc/slot-night.png");
+  --ui-field: url("/ui/mc/transparent-slot-night.png");
+  --ui-raised: url("/ui/mc/transparent-raised-slot-night.png");
+  --ui-raised-hover: url("/ui/mc/transparent-raised-slot-night.png");
+  --ui-raised-active: url("/ui/mc/raised-slot-active-night.png");
+  --ui-scroll: url("/ui/mc/scroll-thumb-night.png");
+  --ui-btn-border: url("/ui/mc/button-border-night.png");
+  --ui-btn-border-hover: url("/ui/mc/button-border-hover-night.png");
+  --ui-btn-border-active: url("/ui/mc/button-border-active-night.png");
+  --ui-btn-face: url("/ui/mc/button-inside-night.png");
+  --ui-btn-face-hover: url("/ui/mc/button-inside-hover-night.png");
+  --ui-btn-face-active: url("/ui/mc/button-inside-active-night.png");
+  --ui-code: url("/ui/mc/achievement-panel-night.png");
 }
 
 :root[data-theme="day"] {
@@ -105,15 +115,25 @@
   --focus: #101010;
   --link: #2c6b16;
   --texture-opacity: 0.12;
-  --texture: url("/textures/stone.png");
+  --texture: url("/textures/mc/stone.png");
   --header-a: #cfcfcf;
   --header-b: #b6b6b6;
   --selection: #4f8f2c;
   --hero-dirt: #5a4026;
-  --ui-frame: url("/ui/frame-day.png");
-  --ui-frame-inset: url("/ui/frame-inset-day.png");
-  --ui-panel: url("/ui/panel-day.png");
-  --ui-slot: url("/ui/slot-day.png");
+  --ui-panel: url("/ui/mc/panel.png");
+  --ui-slot: url("/ui/mc/slot.png");
+  --ui-field: url("/ui/mc/transparent-slot.png");
+  --ui-raised: url("/ui/mc/transparent-raised-slot.png");
+  --ui-raised-hover: url("/ui/mc/transparent-raised-slot.png");
+  --ui-raised-active: url("/ui/mc/raised-slot-active.png");
+  --ui-scroll: url("/ui/mc/scroll-thumb.png");
+  --ui-btn-border: url("/ui/mc/button-border.png");
+  --ui-btn-border-hover: url("/ui/mc/button-border-hover.png");
+  --ui-btn-border-active: url("/ui/mc/button-border-active.png");
+  --ui-btn-face: url("/ui/mc/button-inside.png");
+  --ui-btn-face-hover: url("/ui/mc/button-inside-hover.png");
+  --ui-btn-face-active: url("/ui/mc/button-inside-active.png");
+  --ui-code: url("/ui/mc/achievement-panel.png");
 }
 
 /* -------------------------------------------------------------------- base */
@@ -174,9 +194,9 @@ body::before {
   background: var(--panel-lo);
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--panel);
-  border: 2px solid var(--panel-lo);
-  box-shadow: inset 2px 2px 0 var(--panel-hi), inset -2px -2px 0 var(--panel-3);
+  border: 3px solid transparent;
+  border-image: var(--ui-scroll) 33.5% 33.5% fill / 3px stretch;
+  image-rendering: pixelated;
 }
 
 a {
@@ -246,27 +266,25 @@ input, textarea, select {
 
 /* --------------------------------------------------------------- surfaces */
 
-/* 9-slice GUI chrome: one 24×24 sprite stretched by border-image gives the
-   hard 1px outline + top-left highlight + bottom-right shadow of the
-   Minecraft GUI at any box size, with no stacked box-shadow seams. */
-.ui-frame {
-  border: 4px solid transparent;
-  border-image: var(--ui-frame) 4 / 4px stretch;
-}
-
+/* Minecraft GUI chrome. The sprites are the original 3x3/7x7/64x20 GUI
+   textures stretched with border-image: 1px black outline, light top-left
+   bevel, dark bottom-right bevel — crisp at any box size. Night theme uses a
+   palette remap (tools/recolor-ui.py) of the same pixels. */
 .panel {
   position: relative;
-  background: var(--panel);
+  background: transparent;
   border: 4px solid transparent;
-  border-image: var(--ui-frame) 4 / 4px stretch;
+  border-image: var(--ui-panel) 43% 43% fill / 4px stretch;
+  image-rendering: pixelated;
   box-shadow: var(--shadow-panel);
   color: var(--ink);
 }
 
 .panel-inset {
   background: var(--panel-3);
-  border: 4px solid transparent;
-  border-image: var(--ui-frame-inset) 4 / 4px stretch;
+  border: 3px solid transparent;
+  border-image: var(--ui-slot) 33.5% 33.5% / 3px stretch;
+  image-rendering: pixelated;
 }
 
 .btn {
@@ -280,17 +298,28 @@ input, textarea, select {
   font-size: 15px;
   line-height: 1;
   text-decoration: none;
-  color: var(--ink);
-  background: var(--panel);
+  color: #e9e9f2;
+  background-color: #6b6b6b;
+  background-image: var(--ui-btn-face);
+  background-size: 100px 16px;
+  background-repeat: repeat;
+  image-rendering: pixelated;
   border: 4px solid transparent;
-  border-image: var(--ui-frame) 4 / 4px stretch;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
+  border-image: var(--ui-btn-border) 10% 3% / 4px stretch;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
   transition: filter 120ms var(--ease-out), transform 100ms var(--ease-out);
 }
 .btn:active {
-  transform: translateY(2px);
-  border-image: var(--ui-frame-inset) 4 / 4px stretch;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  transform: translateY(1px);
+  background-image: var(--ui-btn-face-active);
+  border-image-source: var(--ui-btn-border-active);
+}
+@media (hover: hover) {
+  .btn:hover {
+    background-image: var(--ui-btn-face-hover);
+    border-image-source: var(--ui-btn-border-hover);
+    color: #ffe94d;
+  }
 }
 .btn-primary {
   background: linear-gradient(
@@ -299,11 +328,16 @@ input, textarea, select {
     var(--grass)
   );
   color: var(--grass-ink);
-  border-image: url("/ui/frame-alpha.png") 4 / 4px stretch;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.25);
+  border-image: var(--ui-btn-border) 10% 3% / 4px stretch;
 }
 .btn-primary:active,
 .btn-danger:active {
-  border-image: var(--ui-frame-inset) 4 / 4px stretch;
+  border-image-source: var(--ui-btn-border-active);
+}
+.btn-primary:hover,
+.btn-danger:hover {
+  color: inherit;
 }
 .btn-danger {
   background: linear-gradient(
@@ -312,7 +346,7 @@ input, textarea, select {
     var(--redstone)
   );
   color: #fff6f4;
-  border-image: url("/ui/frame-alpha.png") 4 / 4px stretch;
+  border-image: var(--ui-btn-border) 10% 3% / 4px stretch;
 }
 .btn-ghost {
   background: transparent;
@@ -614,8 +648,9 @@ input, textarea, select {
   text-decoration: none;
   color: var(--ink-dim);
   background: linear-gradient(180deg, var(--panel-2), var(--panel-3));
-  border: 4px solid transparent;
-  border-image: var(--ui-frame) 4 / 4px stretch;
+  border: 3px solid transparent;
+  border-image: var(--ui-raised) 33.5% 33.5% / 3px stretch;
+  image-rendering: pixelated;
   transition: filter 130ms var(--ease-out), color 130ms;
 }
 .slot-label {
@@ -1543,8 +1578,9 @@ input, textarea, select {
   resize: vertical;
   padding: 12px;
   background: var(--field);
-  border: 4px solid transparent;
-  border-image: var(--ui-frame-inset) 4 / 4px stretch;
+  border: 3px solid transparent;
+  border-image: var(--ui-field) 33.5% 33.5% / 3px stretch;
+  image-rendering: pixelated;
   color: var(--ink);
   line-height: 1.7;
 }
@@ -1589,8 +1625,9 @@ input, textarea, select {
 .md blockquote {
   margin: 0;
   padding: 10px 14px;
-  border: 2px solid var(--panel-lo);
-  background: color-mix(in srgb, var(--panel-3) 60%, transparent);
+  border: 4px solid transparent;
+  border-image: var(--ui-code) 45.5% 45.5% fill / 4px stretch;
+  image-rendering: pixelated;
   color: var(--ink-dim);
 }
 .md code {
@@ -1605,8 +1642,9 @@ input, textarea, select {
   padding: 14px;
   overflow-x: auto;
   background: #0d0d12;
-  border: 3px solid #000;
-  box-shadow: inset 3px 3px 0 rgba(255, 255, 255, 0.05);
+  border: 4px solid transparent;
+  border-image: var(--ui-code) 45.5% 45.5% / 4px stretch;
+  image-rendering: pixelated;
   color: #d9f0d0;
 }
 :root[data-theme="day"] .md pre {
@@ -1700,8 +1738,9 @@ fieldset { border: 0; padding: 0; margin: 0; }
   min-height: 44px;
   padding: 8px 12px;
   background: var(--field);
-  border: 4px solid transparent;
-  border-image: var(--ui-frame-inset) 4 / 4px stretch;
+  border: 3px solid transparent;
+  border-image: var(--ui-field) 33.5% 33.5% / 3px stretch;
+  image-rendering: pixelated;
   color: var(--ink);
   font-size: 16px;
 }
