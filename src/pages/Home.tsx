@@ -95,7 +95,7 @@ export function Home() {
               <p className="hero-stats">
                 <span>{num(stats.users)} 位玩家</span>
                 <span>{num(stats.threads)} 个主题</span>
-                <span>{num(stats.posts)} 条发言</span>
+                <span>{num(stats.posts)} 条回复</span>
                 <span>今日新增 {stats.threadsToday} 帖</span>
               </p>
             )}

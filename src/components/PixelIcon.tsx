@@ -206,11 +206,11 @@ const ICONS: Record<IconName, IconDef> = {
     ],
   },
   shield: {
-    palette: { C: "#8E7CC3", W: "#D6CBF0" },
+    palette: { C: "#5C7FA6", D: "#2C3F57", W: "#E4C36A" },
     grid: [
-      "..CCCCCCCC..", ".CCCCCCCCCC.", "CCCCWWCCCCCC", "CCCCWWCCCCCC",
-      "CCCCCCCCCCCC", "CCCCCCCCCCCC", ".CCCCCCCCCC.", "..CCCCCCCC..",
-      "...CCCCCC...", "....CCCC....", ".....CC.....", "............",
+      "..DDDDDDDD..", ".DCCCCCCCCD.", "DCCCCCCCCCCD", "DCCCWWWWCCCD",
+      "DCCCWWWWCCCD", "DCCCCCCCCCCD", ".DCCCCCCCCD.", "..DCCCCCCD..",
+      "...DCCCCD...", "....DCCD....", ".....DD.....", "............",
     ],
   },
   menu: {
