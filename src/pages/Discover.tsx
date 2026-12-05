@@ -81,7 +81,7 @@ export function SearchPage() {
                       <span>
                         <span className="thread-title" style={{ fontSize: 14.5 }}>{t.title}</span>
                         <span className="thread-sub">
-                          <span style={{ color: t.category.accent }}>{t.category.name}</span>
+                          <span className="cat-accent" style={{ color: t.category.accent }}>{t.category.name}</span>
                           <span>{t.author.username}</span>
                           <span>{timeAgo(t.lastActivityAt)}</span>
                         </span>

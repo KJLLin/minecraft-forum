@@ -158,7 +158,7 @@ export function Home() {
                 {loading
                   ? <Skeleton rows={5} />
                   : categories.map((cat) => (
-                    <Link key={cat.slug} to={`/c/${cat.slug}`} className="server-item" style={{ ["--accent" as string]: cat.accent }}>
+                    <Link key={cat.slug} to={`/c/${cat.slug}`} className="server-item cat-accent" style={{ ["--accent" as string]: cat.accent }}>
                       <span className="server-icon">
                         <BlockIcon slug={cat.slug} size={32} tip />
                       </span>
@@ -207,7 +207,7 @@ export function Home() {
                           {t.title}
                         </span>
                         <span className="thread-sub">
-                          <span className="cat" style={{ color: t.category.accent }}>{t.category.name}</span>
+                          <span className="cat cat-accent" style={{ color: t.category.accent }}>{t.category.name}</span>
                           <span>{t.author.username}</span>
                           <span>{timeAgo(t.lastActivityAt)}</span>
                         </span>

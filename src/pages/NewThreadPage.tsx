@@ -111,7 +111,7 @@ export function NewThreadPage() {
                 >
                   <BlockIcon slug={c.slug} size={22} />
                   <span>
-                    <span className="cat-name" style={{ color: c.accent }}>{c.name}</span>
+                    <span className="cat-name cat-accent" style={{ color: c.accent }}>{c.name}</span>
                     <span className="cat-tag" style={{ display: "block" }}>
                       {locked ? "仅版主可发" : c.tagline}
                     </span>

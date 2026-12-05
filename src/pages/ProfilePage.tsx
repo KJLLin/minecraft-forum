@@ -145,7 +145,7 @@ export function ProfilePage() {
                   <span>
                     <span className="thread-title" style={{ fontSize: 14 }}>{t.title}</span>
                     <span className="thread-sub">
-                      <span style={{ color: t.category.accent }}>{t.category.name}</span>
+                      <span className="cat-accent" style={{ color: t.category.accent }}>{t.category.name}</span>
                       <span>{timeAgo(t.createdAt)}</span>
                     </span>
                   </span>
@@ -174,7 +174,7 @@ export function ProfilePage() {
                     <span>
                       <span className="thread-title" style={{ fontSize: 14 }}>{t.title}</span>
                       <span className="thread-sub">
-                        <span style={{ color: t.category.accent }}>{t.category.name}</span>
+                        <span className="cat-accent" style={{ color: t.category.accent }}>{t.category.name}</span>
                         <span>{timeAgo(t.createdAt)}</span>
                       </span>
                     </span>
