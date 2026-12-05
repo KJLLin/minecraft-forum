@@ -4,6 +4,7 @@ import { api } from "../api";
 import { useApi } from "../lib/hooks";
 import { useAuth, useToast, errorText } from "../state";
 import { PixelIcon } from "../components/PixelIcon";
+import { BlockIcon } from "../components/BlockIcon";
 import { Markdown } from "../components/Markdown";
 import { Btn, BtnLink, Panel } from "../components/Bits";
 import type { CategoryDTO } from "../../shared/types";
@@ -108,7 +109,7 @@ export function NewThreadPage() {
                   disabled={locked}
                   aria-pressed={category === c.slug}
                 >
-                  <PixelIcon name={c.icon as any} size={20} />
+                  <BlockIcon slug={c.slug} size={22} />
                   <span>
                     <span className="cat-name" style={{ color: c.accent }}>{c.name}</span>
                     <span className="cat-tag" style={{ display: "block" }}>

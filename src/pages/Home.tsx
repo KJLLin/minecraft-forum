@@ -4,6 +4,7 @@ import { api } from "../api";
 import { useApi } from "../lib/hooks";
 import { useAuth, useToast, errorText } from "../state";
 import { PixelIcon } from "../components/PixelIcon";
+import { BlockIcon } from "../components/BlockIcon";
 import { Avatar } from "../components/Avatar";
 import { Btn, BtnLink, LevelBar, Panel, Skeleton, Tag } from "../components/Bits";
 import { timeAgo, num } from "../lib/format";
@@ -159,7 +160,7 @@ export function Home() {
                   : categories.map((cat) => (
                     <Link key={cat.slug} to={`/c/${cat.slug}`} className="server-item" style={{ ["--accent" as string]: cat.accent }}>
                       <span className="server-icon">
-                        <PixelIcon name={cat.icon as any} size={26} />
+                        <BlockIcon slug={cat.slug} size={32} tip />
                       </span>
                       <span className="server-main">
                         <span className="server-title">
@@ -197,7 +198,7 @@ export function Home() {
                   : (data?.latest ?? []).map((t) => (
                     <Link key={t.id} to={`/t/${t.id}`} className="thread-row">
                       <span className="thread-icon">
-                        <PixelIcon name={t.category.icon as any} size={20} />
+                        <BlockIcon slug={t.category.slug} size={22} />
                       </span>
                       <span>
                         <span className="thread-title">

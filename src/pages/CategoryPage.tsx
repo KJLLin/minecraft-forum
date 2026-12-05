@@ -2,6 +2,7 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { api } from "../api";
 import { useApi, usePageTitle } from "../lib/hooks";
 import { PixelIcon } from "../components/PixelIcon";
+import { BlockIcon } from "../components/BlockIcon";
 import { Btn, BtnLink, Empty, Pagination, Panel, Skeleton, Tag } from "../components/Bits";
 import { timeAgo, num } from "../lib/format";
 
@@ -37,7 +38,7 @@ export function CategoryPage() {
         <div>
           <h1 className="section-title" style={{ fontSize: 30 }}>
             {data && <span className="server-icon" style={{ display: "inline-grid", marginRight: 10, verticalAlign: "middle" }}>
-              <PixelIcon name={data.category.icon as any} size={26} />
+              <BlockIcon slug={data.category.slug} size={32} tip />
             </span>}
             {data?.category.name ?? "版块"}
           </h1>
@@ -76,7 +77,7 @@ export function CategoryPage() {
           data!.items.map((t) => (
             <Link key={t.id} to={`/t/${t.id}`} className="thread-row" style={{ gridTemplateColumns: "40px minmax(0,1fr) auto" }}>
               <span className="thread-icon">
-                <PixelIcon name={t.category.icon as any} size={20} />
+                <BlockIcon slug={t.category.slug} size={22} />
               </span>
               <span>
                 <span className="thread-title">

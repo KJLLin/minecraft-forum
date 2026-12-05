@@ -5,6 +5,7 @@ import { useApi, usePageTitle } from "../lib/hooks";
 import { useAuth, useToast, errorText } from "../state";
 import { Avatar } from "../components/Avatar";
 import { PixelIcon } from "../components/PixelIcon";
+import { BlockIcon } from "../components/BlockIcon";
 import { Btn, BtnLink, LevelBar, Modal, Panel, Skeleton, Tag } from "../components/Bits";
 import { timeAgo, shortDate, num } from "../lib/format";
 
@@ -140,7 +141,7 @@ export function ProfilePage() {
               {data.recentThreads.length === 0 && <p className="stats-row" style={{ padding: 14 }}>还没有发过主题。</p>}
               {data.recentThreads.map((t) => (
                 <Link key={t.id} to={`/t/${t.id}`} className="thread-row" style={{ gridTemplateColumns: "36px minmax(0,1fr) auto" }}>
-                  <span className="thread-icon"><PixelIcon name={t.category.icon as any} size={18} /></span>
+                  <span className="thread-icon"><BlockIcon slug={t.category.slug} size={22} /></span>
                   <span>
                     <span className="thread-title" style={{ fontSize: 14 }}>{t.title}</span>
                     <span className="thread-sub">
@@ -169,7 +170,7 @@ export function ProfilePage() {
                 )}
                 {data.bookmarks.map((t) => (
                   <Link key={t.id} to={`/t/${t.id}`} className="thread-row" style={{ gridTemplateColumns: "36px minmax(0,1fr) auto" }}>
-                    <span className="thread-icon"><PixelIcon name={t.category.icon as any} size={18} /></span>
+                    <span className="thread-icon"><BlockIcon slug={t.category.slug} size={22} /></span>
                     <span>
                       <span className="thread-title" style={{ fontSize: 14 }}>{t.title}</span>
                       <span className="thread-sub">

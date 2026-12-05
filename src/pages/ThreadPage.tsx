@@ -5,6 +5,7 @@ import { useApi, usePageTitle } from "../lib/hooks";
 import { useAuth, useToast, errorText } from "../state";
 import { Avatar } from "../components/Avatar";
 import { PixelIcon } from "../components/PixelIcon";
+import { BlockIcon } from "../components/BlockIcon";
 import { Markdown } from "../components/Markdown";
 import { Btn, BtnLink, Confirm, Empty, LevelBar, Modal, Pagination, Panel, Skeleton, Tag } from "../components/Bits";
 import { timeAgo, formatDate, roleName } from "../lib/format";
@@ -235,7 +236,10 @@ export function ThreadPage() {
       <nav className="crumb" aria-label="路径">
         <Link to="/">首页</Link>
         <span className="sep">/</span>
-        <Link to={`/c/${data.category.slug}`}>{data.category.name}</Link>
+        <Link to={`/c/${data.category.slug}`} className="crumb-cat">
+          <BlockIcon slug={data.category.slug} size={18} />
+          {data.category.name}
+        </Link>
         <span className="sep">/</span>
         <span>{data.title.slice(0, 24)}</span>
       </nav>

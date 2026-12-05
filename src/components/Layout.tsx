@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Avatar } from "./Avatar";
 import { PixelIcon } from "./PixelIcon";
+import { BlockIcon } from "./BlockIcon";
 import { useAuth, useTheme } from "../state";
 
 export const REPO_URL = "https://github.com/KJLLin/minecraft-forum";
@@ -41,7 +42,6 @@ export function Layout({ children }: { children: ReactNode }) {
       <ScrollToTop />
       <a href="#main" className="skip-link">跳到主要内容</a>
       <header className="site-header">
-        <div className="grass-edge" aria-hidden="true" />
         <div className="topbar container">
           <Link to="/" className="brand" aria-label="方块论坛首页">
             <span className="brand-cube" aria-hidden="true">
@@ -114,7 +114,11 @@ export function Layout({ children }: { children: ReactNode }) {
               className={`slot nav-slot ${isActive(item.to, "end" in item ? item.end : false) ? "is-on" : ""}`}
               aria-current={isActive(item.to, "end" in item ? item.end : false) ? "page" : undefined}
             >
-              <PixelIcon name={item.icon} size={24} />
+              {item.to.startsWith("/c/") ? (
+                <BlockIcon slug={item.to.slice(3)} size={30} />
+              ) : (
+                <PixelIcon name={item.icon} size={24} />
+              )}
               <span className="slot-label">{item.label}</span>
             </Link>
           ))}
@@ -128,10 +132,9 @@ export function Layout({ children }: { children: ReactNode }) {
       <main className="page" id="main" tabIndex={-1}>{children}</main>
 
       <footer className="site-footer">
-        <div className="bedrock-edge" aria-hidden="true" />
         <div className="container footer-grid">
           <div className="footer-brand">
-            <PixelIcon name="grass" size={22} />
+            <BlockIcon slug="general" size={24} />
             <div>
               <p className="footer-name">方块论坛 · CRAFTFORUM</p>
               <p className="footer-note">一个由玩家自己搭的 Minecraft 中文社区，跑在 Cloudflare 免费额度上。</p>

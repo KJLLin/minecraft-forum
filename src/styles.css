@@ -64,7 +64,6 @@
   --focus: #ffffff;
   --link: #9be57f;
   --texture-opacity: 0.05;
-  --panel-scrim: rgba(43, 43, 52, 0.62);
   --texture: url("/textures/deepslate.png");
   --header-a: #23232b;
   --header-b: #191920;
@@ -102,7 +101,6 @@
   --focus: #101010;
   --link: #2c6b16;
   --texture-opacity: 0.12;
-  --panel-scrim: rgba(198, 198, 198, 0.68);
   --texture: url("/textures/stone.png");
   --header-a: #cfcfcf;
   --header-b: #b6b6b6;
@@ -142,8 +140,8 @@ body::before {
   content: "";
   position: fixed;
   inset: 0;
-  background-image: url("/textures/stone.png");
-  background-size: 32px;
+  background-image: var(--texture);
+  background-size: 48px;
   image-rendering: pixelated;
   opacity: var(--texture-opacity);
   pointer-events: none;
@@ -242,10 +240,7 @@ input, textarea, select {
 
 .panel {
   position: relative;
-  background-color: var(--panel);
-  background-image: linear-gradient(var(--panel-scrim), var(--panel-scrim)), var(--texture);
-  background-size: auto, 32px;
-  background-repeat: repeat, repeat;
+  background: var(--panel);
   border: 3px solid var(--edge);
   box-shadow:
     inset 3px 3px 0 var(--panel-hi),
@@ -433,16 +428,6 @@ input, textarea, select {
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
   padding-bottom: 10px;
 }
-.grass-edge {
-  height: 24px;
-  background-image: url("/textures/grass_top.png"), url("/textures/dirt.png");
-  background-size: 24px 10px, 24px 14px;
-  background-position: top left, bottom left;
-  background-repeat: repeat-x;
-  image-rendering: pixelated;
-  border-bottom: 2px solid rgba(0, 0, 0, 0.55);
-  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.18);
-}
 
 .topbar {
   display: flex;
@@ -489,7 +474,19 @@ input, textarea, select {
 }
 .brand-cube .cube-right {
   transform: translateZ(17px);
-  filter: brightness(0.88);
+  filter: brightness(0.8);
+}
+
+/* Pre-rendered isometric block items (see tools/gen-block-icons.py). */
+.block-tip {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+}
+.block-icon {
+  display: block;
+  image-rendering: pixelated;
+  flex: none;
 }
 
 .brand-text {
@@ -1288,6 +1285,12 @@ input, textarea, select {
 
 /* ------------------------------------------------------------------ thread */
 
+.crumb-cat {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  vertical-align: middle;
+}
 .crumb {
   display: flex;
   align-items: center;
@@ -2002,24 +2005,15 @@ fieldset { border: 0; padding: 0; margin: 0; }
 
 /* ------------------------------------------------------------------ footer */
 
-.bedrock-edge {
-  height: 16px;
-  background: url("/textures/bedrock.png") repeat-x;
-  background-size: 16px 16px;
-  image-rendering: pixelated;
-  border-bottom: 3px solid #000;
-}
 .site-footer {
   margin-top: 40px;
   background:
-    linear-gradient(180deg, rgba(20, 20, 26, 0.94), rgba(12, 12, 17, 0.97)),
-    url("/textures/bedrock.png");
-  background-size: auto, 48px;
-  background-blend-mode: normal;
-  image-rendering: pixelated;
+    linear-gradient(180deg, #14141a, #0c0c11),
+    var(--texture);
+  background-blend-mode: multiply;
   border-top: 4px solid #000;
   color: #c9c9d6;
-  padding: 16px 0 0;
+  padding: 30px 0 0;
 }
 :root[data-theme="day"] .site-footer {
   background: linear-gradient(180deg, #4a4a4a, #353535);
@@ -2117,7 +2111,10 @@ fieldset { border: 0; padding: 0; margin: 0; }
   color: #241a00;
   background: var(--gold);
 }
-.toast-xp .toast-badge { background: var(--gold); }
+.toast-xp .toast-badge { background: transparent; width: 30px; height: 30px; }
+.toast-badge-xp .toast-block {
+  width: 26px; height: 26px; display: block; image-rendering: pixelated;
+}
 .toast-error .toast-badge { background: var(--redstone); color: #fff; }
 .toast-info .toast-badge { background: var(--diamond); color: #00201d; }
 .toast-title {
@@ -2193,8 +2190,6 @@ fieldset { border: 0; padding: 0; margin: 0; }
 }
 
 @media (max-width: 720px) {
-  .grass-edge { height: 16px; background-size: 16px 7px, 16px 9px; }
-  .bedrock-edge { height: 12px; background-size: 12px 12px; }
   .container { padding: 0 14px; }
   .hotbar { display: none; }
   .site-header { padding-bottom: 4px; }

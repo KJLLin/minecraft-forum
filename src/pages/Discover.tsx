@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { api } from "../api";
 import { useApi } from "../lib/hooks";
 import { PixelIcon } from "../components/PixelIcon";
+import { BlockIcon } from "../components/BlockIcon";
 import { Avatar } from "../components/Avatar";
 import { Empty, Panel, Skeleton, Tag, Pagination } from "../components/Bits";
 import { timeAgo } from "../lib/format";
@@ -76,7 +77,7 @@ export function SearchPage() {
                 ) : (
                   data!.threads.map((t) => (
                     <Link key={t.id} to={`/t/${t.id}`} className="thread-row" style={{ gridTemplateColumns: "36px minmax(0,1fr) auto" }}>
-                      <span className="thread-icon"><PixelIcon name={t.category.icon as any} size={18} /></span>
+                      <span className="thread-icon"><BlockIcon slug={t.category.slug} size={22} /></span>
                       <span>
                         <span className="thread-title" style={{ fontSize: 14.5 }}>{t.title}</span>
                         <span className="thread-sub">
@@ -154,7 +155,7 @@ export function CategoriesPage() {
         {loading && <Skeleton rows={6} />}
         {(data?.items ?? []).map((c) => (
           <Link key={c.slug} to={`/c/${c.slug}`} className="server-item">
-            <span className="server-icon"><PixelIcon name={c.icon as any} size={26} /></span>
+            <span className="server-icon"><BlockIcon slug={c.slug} size={32} tip /></span>
             <span className="server-main">
               <span className="server-title">{c.name}</span>
               <span className="server-tagline">{c.tagline}</span>

@@ -40,8 +40,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div className="toast-stack" role="status" aria-live="polite">
         {items.map((t) => (
           <div key={t.id} className={`toast toast-${t.kind}`}>
-            <div className="toast-badge" aria-hidden="true">
-              {t.kind === "xp" ? "✦" : t.kind === "error" ? "!" : "✓"}
+            <div className={`toast-badge ${t.kind === "xp" ? "toast-badge-xp" : ""}`} aria-hidden="true">
+              {t.kind === "xp" ? (
+                <img className="toast-block" src="/blocks/emerald_block.png" alt="" width={26} height={26} />
+              ) : t.kind === "error" ? "!" : "✓"}
             </div>
             <div>
               <p className="toast-title">{t.title}</p>
@@ -142,7 +144,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const checkin = useCallback(async () => {
     const res = await api.checkin();
-    push(`签到 +${res.gain} XP`, "xp", `连续签到 ${res.streak} 天`);
+    push(`成就达成！签到 +${res.gain} XP`, "xp", `连续签到 ${res.streak} 天`);
     await refresh();
   }, [push, refresh]);
 

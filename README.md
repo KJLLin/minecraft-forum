@@ -6,7 +6,7 @@
 
 > 非 Mojang 官方产品，与 Mojang / Microsoft 无关。所有贴图与图标均为本项目用脚本手绘生成，未使用游戏原始素材。
 >
-> 页边处理（草方块顶边、基岩页脚、石质 GUI 面板）借鉴了 [Astro Minecraft Theme](https://minecraft-theme.netlify.app) 的版式思路，贴图与实现均为本项目自己的。
+> 方块图标、材质与物品提示等控件参考了 [Astro Minecraft Theme](https://minecraft-theme.netlify.app) 的方块 / 物品视觉，贴图与实现均为本项目自己的。
 
 ![首页 · 夜间](docs/home-night.png)
 
@@ -32,7 +32,7 @@
 
 **成长与通知**
 
-- 发主题 +20 XP，回复 +8 XP，被赞 +3 XP，签到 +12 XP（连续签到最多再 +7）
+- 发主题 +20 XP，回复 +8 XP，被赞 +3 XP，签到 +12 XP（连续签到最多再 +7）；签到以「成就达成」提示 + 绿宝石方块呈现
 - 等级 `floor(sqrt(xp/100)) + 1`，称号从「新兵」到「传说」
 - 被回复、被引用、被点赞、被 @ 都会收到站内通知，带未读角标
 
@@ -48,6 +48,7 @@
 **界面**
 
 - 物品栏式导航：8 个版块 + 发帖按钮，各自是一格带高光的物品槽
+- 八个版块各配一枚等轴测方块图标（草方块、金块、红砖、红石块、工作台、青金石、书架、羊毛），由 `tools/gen-block-icons.py` 从 16×16 程序化贴图预渲染，悬停显示 Minecraft 式物品提示
 - 版块列表做成 Minecraft 服务器列表：图标、MOTD、主题/回复数
 - 夜间 / 白天双主题，localStorage 持久化，同步 `theme-color`
 - 像素字体：中文用 Fusion Pixel 12px，拉丁与代码用 Monocraft
@@ -188,7 +189,8 @@ worker/                      Worker 路由、认证、帖子、用户、管理 A
 public/_headers              安全响应头与静态资源缓存策略
 public/robots.txt            robots（实际由 Worker 动态补全 Sitemap 域名）
 src/                         React 前端：页面、组件、样式
-public/textures/             程序化生成的 16×16 方块贴图
+public/textures/             程序化生成的 16×16 方块贴图（29 张）
+public/blocks/               预渲染的 64×64 等轴测方块物品图标
 public/fonts/                Fusion Pixel + Monocraft（OFL 1.1）
 tools/                       贴图生成、种子数据生成脚本
 docs/                        截图
