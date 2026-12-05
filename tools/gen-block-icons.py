@@ -10,7 +10,7 @@ SRC = 16
 # Each icon: (top texture, side texture) — original 16x16 block textures
 ICONS = {
     "gold_block": ("gold-block", "gold-block"),
-    "grass": ("grass-side", "grass-side"),
+    "grass": ("grass-top", "grass-side"),
     "bricks": ("brick", "brick"),
     "redstone_block": ("redstone-block", "redstone-block"),
     "crafting_table": ("crafting-table-top", "crafting-table-side"),
@@ -20,6 +20,9 @@ ICONS = {
     "emerald_block": ("emerald-block", "emerald-block"),
     "stone": ("stone", "stone"),
 }
+
+# grass_block_top is greyscale in vanilla — the game tints it per biome.
+TINT = {"grass-top": (0x91, 0xBD, 0x59)}
 
 # Parallelogram faces: origin + two edge vectors, in output pixels.
 FACES = {
@@ -33,9 +36,21 @@ def shade(px, k):
     return tuple(min(255, max(0, int(c * k))) for c in px[:3]) + (255,)
 
 
+def load(name):
+    im = Image.open(f"{TEX}/{name}.png").convert("RGB")
+    tint = TINT.get(name)
+    if tint:
+        px = im.load()
+        for y in range(im.height):
+            for x in range(im.width):
+                r, g, b = px[x, y]
+                px[x, y] = (r * tint[0] // 255, g * tint[1] // 255, b * tint[2] // 255)
+    return im.load()
+
+
 def render(top_name, side_name):
-    top = Image.open(f"{TEX}/{top_name}.png").convert("RGB").load()
-    side = Image.open(f"{TEX}/{side_name}.png").convert("RGB").load()
+    top = load(top_name)
+    side = load(side_name)
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     out = img.load()
     for key, (o, a, b, k) in FACES.items():

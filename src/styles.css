@@ -50,7 +50,7 @@
   --field-edge: #050508;
   --ink: #f2f2f8;
   --ink-dim: #bcbccb;
-  --ink-faint: #8d8d9e;
+  --ink-faint: #9ea0b2;
   --icon-ink: #d8d8e4;
   --grass: #78c94f;
   --grass-2: #4f9a32;
@@ -101,7 +101,7 @@
   --field-edge: #6b6b6b;
   --ink: #1b1b1b;
   --ink-dim: #3d3d3d;
-  --ink-faint: #5c5c5c;
+  --ink-faint: #525252;
   --icon-ink: #2b2b2b;
   --grass: #4f8f2c;
   --grass-2: #37671c;
@@ -297,6 +297,7 @@ input, textarea, select {
   font-weight: 700;
   font-size: 15px;
   line-height: 1;
+  white-space: nowrap;
   text-decoration: none;
   color: #e9e9f2;
   background-color: #6b6b6b;
@@ -335,9 +336,11 @@ input, textarea, select {
 .btn-danger:active {
   border-image-source: var(--ui-btn-border-active);
 }
-.btn-primary:hover,
+.btn-primary:hover {
+  color: var(--grass-ink);
+}
 .btn-danger:hover {
-  color: inherit;
+  color: #fff6f4;
 }
 .btn-danger {
   background: linear-gradient(
@@ -380,6 +383,8 @@ input, textarea, select {
   .btn-ghost:hover {
     color: var(--ink);
     background: color-mix(in srgb, var(--panel) 60%, transparent);
+    background-image: none;
+    border-image-source: none;
   }
 }
 
@@ -393,8 +398,9 @@ input, textarea, select {
   width: 40px;
   height: 40px;
   background: var(--panel-2);
-  border: 2px solid var(--edge);
-  box-shadow: inset 2px 2px 0 var(--panel-hi), inset -2px -2px 0 var(--panel-lo);
+  border: 3px solid transparent;
+  border-image: var(--ui-raised) 33.5% 33.5% / 3px stretch;
+  image-rendering: pixelated;
   color: var(--ink-dim);
   position: relative;
   transition: color 120ms, filter 120ms;
@@ -467,13 +473,26 @@ input, textarea, select {
   position: sticky;
   top: 0;
   z-index: 30;
-  background:
-    linear-gradient(180deg, var(--header-a), var(--header-b)),
-    var(--texture);
-  background-blend-mode: multiply;
+  background: linear-gradient(180deg, var(--header-a), var(--header-b));
   border-bottom: 4px solid var(--edge);
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
   padding-bottom: 10px;
+}
+/* Stone grain as a translucent layer: multiplying the raw texture over the
+   light header crushes it to a dark grey, so blend by opacity instead. */
+.site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--texture);
+  background-size: 48px;
+  image-rendering: pixelated;
+  opacity: 0.14;
+  pointer-events: none;
+}
+.site-header > * {
+  position: relative;
+  z-index: 1;
 }
 
 .topbar {
@@ -569,8 +588,9 @@ input, textarea, select {
   height: 38px;
   padding: 0 10px;
   background: var(--field);
-  border: 2px solid var(--field-edge);
-  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.45);
+  border: 3px solid transparent;
+  border-image: var(--ui-field) 33.5% 33.5% / 3px stretch;
+  image-rendering: pixelated;
   color: var(--ink-faint);
 }
 .search-mini input {
@@ -593,8 +613,9 @@ input, textarea, select {
   text-decoration: none;
   color: var(--ink);
   background: var(--panel-2);
-  border: 2px solid var(--edge);
-  box-shadow: inset 2px 2px 0 var(--panel-hi), inset -2px -2px 0 var(--panel-lo);
+  border: 3px solid transparent;
+  border-image: var(--ui-raised) 33.5% 33.5% / 3px stretch;
+  image-rendering: pixelated;
   max-width: 260px;
 }
 .user-chip-text {
@@ -667,7 +688,7 @@ input, textarea, select {
   content: "";
   position: absolute;
   inset: 1px;
-  border: 2px solid #ffffff;
+  border: 2px solid var(--focus);
   pointer-events: none;
 }
 .nav-slot-new {
@@ -881,7 +902,9 @@ input, textarea, select {
 
 /* server card — a multiplayer-list style MOTD panel */
 .server-card {
-  background: rgba(20, 20, 26, 0.82);
+  /* Opaque on purpose: a translucent card let the hero cube behind bleed
+     through as a dark smudge in its corner. */
+  background: #14141a;
   border: 3px solid #0a0a0d;
   box-shadow:
     inset 3px 3px 0 rgba(120, 120, 140, 0.32),
@@ -889,10 +912,9 @@ input, textarea, select {
     0 14px 34px rgba(0, 0, 0, 0.45);
   padding: 14px 16px;
   color: #f2f2f8;
-  backdrop-filter: blur(3px);
 }
 :root[data-theme="day"] .server-card {
-  background: rgba(28, 32, 30, 0.86);
+  background: #1c201e;
 }
 .server-card-head {
   display: flex;
@@ -1028,8 +1050,9 @@ input, textarea, select {
   width: 48px;
   height: 48px;
   background: var(--panel-3);
-  border: 2px solid var(--edge);
-  box-shadow: inset 2px 2px 0 var(--panel-lo), inset -2px -2px 0 var(--panel-hi);
+  border: 3px solid transparent;
+  border-image: var(--ui-slot) 33.5% 33.5% / 3px stretch;
+  image-rendering: pixelated;
 }
 .server-main {
   min-width: 0;
@@ -1105,8 +1128,9 @@ input, textarea, select {
   width: 36px;
   height: 36px;
   background: var(--panel-3);
-  border: 2px solid var(--edge);
-  box-shadow: inset 2px 2px 0 var(--panel-lo), inset -2px -2px 0 var(--panel-hi);
+  border: 3px solid transparent;
+  border-image: var(--ui-slot) 33.5% 33.5% / 3px stretch;
+  image-rendering: pixelated;
 }
 .thread-title {
   font-weight: 700;
@@ -1355,7 +1379,7 @@ input, textarea, select {
   text-decoration: none;
 }
 .crumb a:hover { color: var(--grass); }
-.crumb .sep { color: var(--panel-hi); }
+.crumb .sep { color: var(--ink-faint); opacity: 0.65; }
 
 .op-panel {
   padding: 0;
@@ -1430,8 +1454,9 @@ input, textarea, select {
   min-height: 36px;
   padding: 0 12px;
   background: var(--panel-3);
-  border: 2px solid var(--edge);
-  box-shadow: inset 2px 2px 0 var(--panel-lo), inset -2px -2px 0 var(--panel-hi);
+  border: 3px solid transparent;
+  border-image: var(--ui-slot) 33.5% 33.5% / 3px stretch;
+  image-rendering: pixelated;
   font-family: var(--font-pixel);
   font-size: 12px;
   color: var(--ink-dim);
@@ -1525,11 +1550,12 @@ input, textarea, select {
   font-style: italic;
 }
 .quote {
-  border: 2px solid var(--panel-lo);
+  border: 4px solid transparent;
+  border-image: var(--ui-code) 45.5% 45.5% fill / 4px stretch;
+  image-rendering: pixelated;
   background: color-mix(in srgb, var(--panel-3) 70%, transparent);
   padding: 10px 12px;
   margin-bottom: 10px;
-  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.25);
 }
 .quote-head {
   display: flex;
@@ -1621,6 +1647,30 @@ input, textarea, select {
 .md h2 { font-size: 21px; }
 .md h3 { font-size: 18px; }
 .md ul, .md ol { margin: 0; padding-left: 24px; }
+.md table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.md th, .md td {
+  padding: 7px 12px;
+  border: 1px solid color-mix(in srgb, var(--panel-lo) 80%, transparent);
+  text-align: left;
+}
+.md th {
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-dim);
+  background: color-mix(in srgb, var(--panel-2) 70%, transparent);
+  white-space: nowrap;
+}
+.md tbody tr:nth-child(even) td {
+  background: rgba(255, 255, 255, 0.02);
+}
+:root[data-theme="day"] .md tbody tr:nth-child(even) td {
+  background: rgba(0, 0, 0, 0.03);
+}
 .md li { margin: 4px 0; }
 .md blockquote {
   margin: 0;
@@ -1686,14 +1736,15 @@ input, textarea, select {
   font-size: 12px;
   color: var(--ink-dim);
   background: var(--panel-2);
-  border: 2px solid var(--edge);
-  box-shadow: inset 2px 2px 0 var(--panel-hi), inset -2px -2px 0 var(--panel-lo);
+  border: 3px solid transparent;
+  border-image: var(--ui-raised) 33.5% 33.5% / 3px stretch;
+  image-rendering: pixelated;
 }
 .pager-btn.is-on {
   color: var(--grass-ink);
   background: var(--grass);
+  border-image: none;
   border-color: #17300b;
-  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.35), inset -2px -2px 0 var(--grass-2);
 }
 .pager-btn:disabled { opacity: 0.4; }
 .pager-gap { color: var(--ink-faint); font-family: var(--font-pixel); }
@@ -1811,13 +1862,14 @@ fieldset { border: 0; padding: 0; margin: 0; }
   font-size: 13px;
   color: var(--ink-faint);
   background: var(--panel-3);
-  border: 2px solid var(--edge);
-  box-shadow: inset 2px 2px 0 var(--panel-lo), inset -2px -2px 0 var(--panel-hi);
+  border: 3px solid transparent;
+  border-image: var(--ui-slot) 33.5% 33.5% / 3px stretch;
+  image-rendering: pixelated;
 }
 .auth-tab.is-on {
   color: var(--ink);
   background: var(--panel);
-  box-shadow: inset 2px 2px 0 var(--panel-hi), inset -2px -2px 0 var(--panel-lo);
+  border-image-source: var(--ui-slot);
 }
 .auth-preview {
   display: flex;
@@ -1917,6 +1969,9 @@ fieldset { border: 0; padding: 0; margin: 0; }
 .rank-row:nth-child(1) .rank-place { color: var(--gold); }
 .rank-row:nth-child(2) .rank-place { color: #cfd6e0; }
 .rank-row:nth-child(3) .rank-place { color: #c98a4b; }
+/* Light panels need the silver/bronze marks darkened or they vanish. */
+:root[data-theme="day"] .rank-row:nth-child(2) .rank-place { color: #57606d; }
+:root[data-theme="day"] .rank-row:nth-child(3) .rank-place { color: #7c4a1c; }
 .rank-name {
   display: block;
   font-family: var(--font-pixel);
@@ -2021,8 +2076,9 @@ fieldset { border: 0; padding: 0; margin: 0; }
   text-align: left;
   color: var(--ink);
   background: var(--panel-2);
-  border: 2px solid var(--edge);
-  box-shadow: inset 2px 2px 0 var(--panel-hi), inset -2px -2px 0 var(--panel-lo);
+  border: 3px solid transparent;
+  border-image: var(--ui-raised) 33.5% 33.5% / 3px stretch;
+  image-rendering: pixelated;
   width: 100%;
 }
 .cat-option.is-on {
@@ -2058,8 +2114,9 @@ fieldset { border: 0; padding: 0; margin: 0; }
   font-size: 12px;
   color: var(--ink-dim);
   background: var(--panel-3);
-  border: 2px solid var(--edge);
-  box-shadow: inset 2px 2px 0 var(--panel-lo), inset -2px -2px 0 var(--panel-hi);
+  border: 3px solid transparent;
+  border-image: var(--ui-slot) 33.5% 33.5% / 3px stretch;
+  image-rendering: pixelated;
 }
 .tool-btn:active { transform: translateY(1px); }
 

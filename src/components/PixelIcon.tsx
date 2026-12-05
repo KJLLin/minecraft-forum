@@ -46,11 +46,11 @@ const ICONS: Record<IconName, IconDef> = {
     ],
   },
   compass: {
-    palette: { D: "#6E6E6E", R: "#C7443A", W: "#A6A6A6" },
+    palette: { D: "#B9B9B9", S: "#7E7E7E", R: "#C7443A" },
     grid: [
-      "....DDDD....", "..DD....DD..", ".D........D.", "D....R.....D",
-      "D...RRR....D", "D...RRR....D", "D...RRR....D", "D....R.....D",
-      ".D........D.", "..DD....DD..", "....DDDD....", "............",
+      "....DDDD....", "..DDDDDDDD..", ".DDDSSSSDDD.", "DDD.SSSS.DDD",
+      "DD..SRRS..DD", "DD..RRRR..DD", "DD..RRRR..DD", "DD..SRRS..DD",
+      "DDD.SSSS.DDD", ".DDDSSSSDDD.", "..DDDDDDDD..", "....DDDD....",
     ],
   },
   book: {
@@ -184,9 +184,9 @@ const ICONS: Record<IconName, IconDef> = {
   plus: {
     palette: { C: INK },
     grid: [
-      ".....CC.....", ".....CC.....", ".....CC.....", "..CCCCCCCC..",
-      "..CCCCCCCC..", ".....CC.....", ".....CC.....", "............",
-      "............", "............", "............", "............",
+      "....CCCC....", "....CCCC....", "....CCCC....", "....CCCC....",
+      "..CCCCCCCC..", "..CCCCCCCC..", "..CCCCCCCC..", "..CCCCCCCC..",
+      "....CCCC....", "....CCCC....", "....CCCC....", "....CCCC....",
     ],
   },
   eye: {

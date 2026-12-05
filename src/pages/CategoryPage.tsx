@@ -28,10 +28,15 @@ export function CategoryPage() {
 
   return (
     <div className="container page-top">
-      <nav className="crumbs" aria-label="面包屑">
-        <Link to="/">首页</Link><span>/</span>
-        <Link to="/categories">版块</Link><span>/</span>
-        <span>{data?.category.name ?? "版块"}</span>
+      <nav className="crumb" aria-label="面包屑">
+        <Link to="/">首页</Link>
+        <span className="sep">/</span>
+        <Link to="/categories">版块</Link>
+        <span className="sep">/</span>
+        <span className="crumb-cat" aria-current="page">
+          {data && <BlockIcon slug={data.category.slug} size={18} />}
+          {data?.category.name ?? "版块"}
+        </span>
       </nav>
       {error && <div className="form-error">{error}</div>}
       <div className="section-head" style={{ marginTop: 0 }}>
