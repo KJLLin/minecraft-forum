@@ -9,7 +9,7 @@ import { useAuth, useTheme } from "../state";
 export const REPO_URL = "https://github.com/KJLLin/minecraft-forum";
 
 const NAV = [
-  { to: "/", label: "首页", icon: "grass", end: true },
+  { to: "/", label: "首页", icon: "compass", end: true },
   { to: "/c/general", label: "综合", icon: "chat" },
   { to: "/c/builds", label: "建筑", icon: "planks" },
   { to: "/c/redstone", label: "红石", icon: "torch" },
@@ -205,8 +205,8 @@ export function Layout({ children }: { children: ReactNode }) {
 
       <nav className="dock" aria-label="快捷导航">
         {[
-          { to: "/", label: "首页", icon: "grass" },
-          { to: "/categories", label: "版块", icon: "shelves" },
+          { to: "/", label: "首页", icon: "compass" },
+          { to: "/categories", label: "版块", icon: "book" },
           { to: "/new", label: "发帖", icon: "plus" },
           { to: "/leaderboard", label: "排行", icon: "crown" },
           { to: user ? `/u/${user.username}` : "/login", label: "我的", icon: "user" },

@@ -165,7 +165,7 @@ export function CategoriesPage() {
   return (
     <div className="container page-top">
       <div className="section-head" style={{ marginTop: 0 }}>
-        <h1 className="section-title"><PixelIcon name="shelves" size={24} />全部版块</h1>
+        <h1 className="section-title"><PixelIcon name="book" size={24} />全部版块</h1>
         <span className="section-note">八个据点，随便逛</span>
       </div>
       {error && !data && (

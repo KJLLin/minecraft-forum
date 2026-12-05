@@ -159,7 +159,7 @@ export function Home() {
             <section className="section" style={{ marginTop: 0 }}>
               <div className="section-head">
                 <h2 className="section-title">
-                  <PixelIcon name="shelves" size={22} />
+                  <PixelIcon name="book" size={22} />
                   版块
                 </h2>
                 <span className="section-note">像选服务器一样，挑一个进去</span>
