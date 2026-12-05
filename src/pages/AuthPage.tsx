@@ -1,0 +1,139 @@
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useAuth, errorText } from "../state";
+import { Avatar } from "../components/Avatar";
+import { PixelIcon } from "../components/PixelIcon";
+import { Btn, Panel } from "../components/Bits";
+
+export function AuthPage() {
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const { user, login, register } = useAuth();
+  const mode = params.get("mode") === "register" ? "register" : "login";
+  const [tab, setTab] = useState<"login" | "register">(mode);
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => setTab(mode), [mode]);
+  useEffect(() => {
+    if (user) navigate("/", { replace: true });
+  }, [user, navigate]);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (username.trim().length < 3) return setError("用户名至少 3 个字符");
+    if (password.length < 8 && tab === "register") return setError("密码至少 8 位");
+    if (tab === "register" && password !== confirm) return setError("两次输入的密码不一样");
+    setBusy(true);
+    try {
+      if (tab === "login") await login(username.trim(), password);
+      else await register(username.trim(), password);
+      const next = params.get("next");
+      navigate(next && next.startsWith("/") ? next : "/");
+    } catch (err) {
+      setError(errorText(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="container">
+      <div className="auth-wrap">
+        <div className="auth-hero">
+          <h1 className="auth-title">
+            一个用户名，<br />一身自己的皮肤。
+          </h1>
+          <p className="auth-sub">
+            方块论坛不需要邮箱验证，也不绑定手机。取个 3-16 位的名字，系统会按它给你画一个方块头。
+          </p>
+          <div className="auth-points">
+            <p className="auth-point"><PixelIcon name="diamond" size={16} />发帖、回复、被点赞都能涨经验</p>
+            <p className="auth-point"><PixelIcon name="compass" size={16} />八个版块，从红石电路聊到今晚吃什么</p>
+            <p className="auth-point"><PixelIcon name="shield" size={16} />数据存在你自己的 D1 里，随时能搬走</p>
+          </div>
+        </div>
+
+        <Panel className="auth-card">
+          <div className="auth-tabs" role="tablist">
+            <button className={`auth-tab ${tab === "login" ? "is-on" : ""}`} onClick={() => setTab("login")} role="tab" aria-selected={tab === "login"}>
+              登录
+            </button>
+            <button className={`auth-tab ${tab === "register" ? "is-on" : ""}`} onClick={() => setTab("register")} role="tab" aria-selected={tab === "register"}>
+              注册
+            </button>
+          </div>
+
+          <div className="auth-preview">
+            <Avatar name={username || "steve"} size={44} />
+            <div>
+              <p className="name">{username || "你的方块头"}</p>
+              <p className="hint">输入用户名，皮肤会实时预览</p>
+            </div>
+          </div>
+
+          {error && <div className="form-error">{error}</div>}
+
+          <form onSubmit={submit}>
+            <div className="field">
+              <label htmlFor="username">用户名</label>
+              <input
+                id="username"
+                className="input"
+                value={username}
+                onChange={(e) => setUsername(e.target.value.replace(/\s/g, ""))}
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                maxLength={16}
+                placeholder="3-16 位字母、数字或下划线"
+                required
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="password">密码</label>
+              <input
+                id="password"
+                className="input"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder={tab === "register" ? "至少 8 位" : "输入密码"}
+                required
+              />
+            </div>
+            {tab === "register" && (
+              <div className="field">
+                <label htmlFor="confirm">确认密码</label>
+                <input
+                  id="confirm"
+                  className="input"
+                  type="password"
+                  value={confirm}
+                  onChange={(e) => setConfirm(e.target.value)}
+                  placeholder="再输一次"
+                  required
+                />
+              </div>
+            )}
+            <Btn type="submit" variant="primary" loading={busy} style={{ width: "100%" }}>
+              {tab === "login" ? "进入主城" : "创建账号"}
+            </Btn>
+          </form>
+
+          <p className="field-hint" style={{ marginTop: 12, textAlign: "center" }}>
+            {tab === "login" ? (
+              <>还没有号？<Link to="/login?mode=register">注册一个</Link></>
+            ) : (
+              <>已经有号了？<Link to="/login">直接登录</Link></>
+            )}
+          </p>
+        </Panel>
+      </div>
+    </div>
+  );
+}

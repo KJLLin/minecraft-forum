@@ -1,0 +1,22 @@
+name = "craftforum"
+main = "worker/index.ts"
+compatibility_date = "2025-05-01"
+
+# Static site + SPA fallback. `/api/*` always goes to the Worker first.
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+# Free tier friendly: one D1 database, no KV, no Durable Objects.
+# 1) npx wrangler d1 create craftforum
+# 2) paste the printed database_id below
+[[d1_databases]]
+binding = "DB"
+database_name = "craftforum"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[observability]
+enabled = true
