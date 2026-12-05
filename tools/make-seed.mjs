@@ -270,5 +270,19 @@ for (const l of likes) {
   );
 }
 
+const bookmarks = [
+  { user: 1, thread: 3, days: 4 },
+  { user: 1, thread: 7, days: 3 },
+  { user: 1, thread: 9, days: 2 },
+  { user: 3, thread: 2, days: 3 },
+  { user: 4, thread: 6, days: 2 },
+  { user: 6, thread: 1, days: 5 },
+];
+for (const b of bookmarks) {
+  lines.push(
+    `INSERT INTO bookmarks (user_id, thread_id, created_at) VALUES (${b.user}, ${b.thread}, ${q(iso(b.days))});`,
+  );
+}
+
 writeFileSync("seed.sql", lines.join("\n") + "\n");
-console.log(`seed.sql written — ${users.length} users, ${threads.length} threads, ${posts.length} posts, ${likes.length} likes`);
+console.log(`seed.sql written — ${users.length} users, ${threads.length} threads, ${posts.length} posts, ${likes.length} likes, ${bookmarks.length} bookmarks`);

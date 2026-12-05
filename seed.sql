@@ -171,3 +171,10 @@ INSERT INTO likes (user_id, target_type, target_id, created_at) VALUES (2, 'post
 INSERT INTO likes (user_id, target_type, target_id, created_at) VALUES (5, 'post', 1, '2026-12-04T02:28:20.207Z');
 INSERT INTO likes (user_id, target_type, target_id, created_at) VALUES (3, 'post', 12, '2026-12-04T02:28:20.207Z');
 INSERT INTO likes (user_id, target_type, target_id, created_at) VALUES (4, 'post', 10, '2026-12-04T02:28:20.207Z');
+
+INSERT INTO bookmarks (user_id, thread_id, created_at) VALUES (1, 3, '2026-12-01T09:12:00.000Z');
+INSERT INTO bookmarks (user_id, thread_id, created_at) VALUES (1, 7, '2026-12-02T11:40:00.000Z');
+INSERT INTO bookmarks (user_id, thread_id, created_at) VALUES (1, 9, '2026-12-03T08:05:00.000Z');
+INSERT INTO bookmarks (user_id, thread_id, created_at) VALUES (3, 2, '2026-12-02T15:20:00.000Z');
+INSERT INTO bookmarks (user_id, thread_id, created_at) VALUES (4, 6, '2026-12-03T12:30:00.000Z');
+INSERT INTO bookmarks (user_id, thread_id, created_at) VALUES (6, 1, '2026-12-01T07:00:00.000Z');

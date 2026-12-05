@@ -115,6 +115,13 @@ export async function sessionUser(req: Request, env: Env): Promise<SessionUser |
     await env.DB.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(tokenHash).run();
     return null;
   }
+  const lastSeen = String(row.last_seen_at ?? "");
+  const cutoff = new Date(Date.now() - 5 * 60_000).toISOString();
+  if (!lastSeen || lastSeen < cutoff) {
+    await env.DB.prepare("UPDATE users SET last_seen_at = ? WHERE id = ?")
+      .bind(nowIso(), Number(row.id))
+      .run();
+  }
   return mapUser(row);
 }
 

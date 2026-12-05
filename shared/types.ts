@@ -62,6 +62,7 @@ export interface ThreadDetail extends ThreadSummary {
   body: string;
   canModerate?: boolean;
   canEdit?: boolean;
+  bookmarked?: boolean;
   page: number;
   pageCount: number;
   postCount: number;
@@ -86,6 +87,7 @@ export interface PostDTO {
 
 export interface StatsDTO {
   users: number;
+  online: number;
   threads: number;
   posts: number;
   threadsToday: number;

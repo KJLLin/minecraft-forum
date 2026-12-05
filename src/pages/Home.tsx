@@ -115,8 +115,8 @@ export function Home() {
             </p>
             <div className="server-rows">
               <div className="server-row">
-                <span>玩家总数</span>
-                <b>{stats ? num(stats.users) : "…"}</b>
+                <span>在线 / 玩家总数</span>
+                <b>{stats ? `${num(stats.online)} / ${num(stats.users)}` : "…"}</b>
               </div>
               <div className="server-row">
                 <span>主题 / 发言</span>

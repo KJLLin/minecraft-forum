@@ -157,6 +157,35 @@ export function ProfilePage() {
             </Panel>
           </section>
 
+          {data.isSelf && (
+            <section className="section">
+              <div className="section-head">
+                <h2 className="section-title" style={{ fontSize: 18 }}>收藏夹</h2>
+                <span className="section-hint">{data.bookmarks.length} 个主题</span>
+              </div>
+              <Panel className="rail-panel">
+                {data.bookmarks.length === 0 && (
+                  <p className="stats-row" style={{ padding: 14 }}>还没有收藏。在帖子右上角点「收藏」，回头好找。</p>
+                )}
+                {data.bookmarks.map((t) => (
+                  <Link key={t.id} to={`/t/${t.id}`} className="thread-row" style={{ gridTemplateColumns: "36px minmax(0,1fr) auto" }}>
+                    <span className="thread-icon"><PixelIcon name={t.category.icon as any} size={18} /></span>
+                    <span>
+                      <span className="thread-title" style={{ fontSize: 14 }}>{t.title}</span>
+                      <span className="thread-sub">
+                        <span style={{ color: t.category.accent }}>{t.category.name}</span>
+                        <span>{timeAgo(t.createdAt)}</span>
+                      </span>
+                    </span>
+                    <span className="thread-stats">
+                      <span><PixelIcon name="chat" size={12} />{t.replyCount}</span>
+                    </span>
+                  </Link>
+                ))}
+              </Panel>
+            </section>
+          )}
+
           <section className="section">
             <div className="section-head">
               <h2 className="section-title" style={{ fontSize: 18 }}>最近的回复</h2>
@@ -242,8 +271,9 @@ export function ProfilePage() {
             onChange={(e) => setCurPw(e.target.value)} />
         </div>
         <div className="field">
-          <label htmlFor="next-pw">新密码（6-64 位）</label>
+          <label htmlFor="next-pw">新密码（8-64 位）</label>
           <input id="next-pw" className="input" type="password" autoComplete="new-password" value={nextPw}
+            minLength={8} maxLength={64} placeholder="至少 8 位"
             onChange={(e) => setNextPw(e.target.value)} />
         </div>
         <p className="field-hint">密码用 PBKDF2 加盐哈希保存，站里看不到明文。</p>

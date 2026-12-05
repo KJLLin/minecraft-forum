@@ -133,7 +133,7 @@ export async function changePassword(req: Request, env: Env, user: SessionUser |
   rateLimit(`password:${me.id}`, 5, 60 * 60_000);
   const body = await readJson<{ current?: string; next?: string }>(req);
   const current = str(body.current, "当前密码", 1, 64);
-  const next = str(body.next, "新密码", 6, 64);
+  const next = str(body.next, "新密码", 8, 64);
   const row = await env.DB.prepare("SELECT password_hash, salt FROM users WHERE id = ?")
     .bind(me.id)
     .first<Row>();
@@ -173,7 +173,7 @@ export async function profile(req: Request, env: Env, viewer: SessionUser | null
     .first<Row>();
   if (!row || row.status === "banned") throw new HttpError(404, "找不到这位玩家");
   const id = Number(row.id);
-  const [threads, posts, likesReceived, recentThreads, recentPosts] = await Promise.all([
+  const [threads, posts, likesReceived, recentThreads, recentPosts, bookmarks] = await Promise.all([
     env.DB.prepare("SELECT COUNT(*) AS n FROM threads WHERE author_id = ? AND deleted = 0").bind(id).first<{ n: number }>(),
     env.DB.prepare("SELECT COUNT(*) AS n FROM posts WHERE author_id = ? AND deleted = 0").bind(id).first<{ n: number }>(),
     env.DB.prepare(
@@ -199,6 +199,14 @@ export async function profile(req: Request, env: Env, viewer: SessionUser | null
     )
       .bind(id)
       .all<Row>(),
+    env.DB.prepare(
+      `SELECT ${THREAD_COLUMNS} FROM bookmarks b
+       JOIN threads t ON t.id = b.thread_id
+       JOIN categories c ON c.id = t.category_id JOIN users u ON u.id = t.author_id
+       WHERE b.user_id = ? AND t.deleted = 0 ORDER BY b.created_at DESC LIMIT 8`,
+    )
+      .bind(viewer && viewer.id === id ? id : -1)
+      .all<Row>(),
   ]);
   const p = progressOf(Number(row.xp));
   const userView = userOf(mapSessionUser(row), {
@@ -210,6 +218,7 @@ export async function profile(req: Request, env: Env, viewer: SessionUser | null
     user: userView,
     progress: p,
     recentThreads: recentThreads.results.map((r) => threadOf(r)).map((t) => ({ ...t, excerpt: undefined })),
+    bookmarks: bookmarks.results.map((r) => threadOf(r)).map((t) => ({ ...t, excerpt: undefined })),
     recentPosts: recentPosts.results.map((r) => ({
       id: Number(r.id),
       body: String(r.body).slice(0, 160),

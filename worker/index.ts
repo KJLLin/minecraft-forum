@@ -3,10 +3,14 @@ import { HttpError, assertSameOrigin, json } from "./util";
 import { sessionUser } from "./auth";
 import * as forum from "./api-forum";
 import * as users from "./api-users";
+import * as site from "./site";
 
 export default {
   async fetch(request: Request, env: Env, _ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
+    if (url.pathname === "/robots.txt") return site.robots(request);
+    if (url.pathname === "/feed.xml") return site.feed(request, env);
+    if (url.pathname === "/sitemap.xml") return site.sitemap(request, env);
     if (!url.pathname.startsWith("/api/")) {
       return env.ASSETS.fetch(request);
     }
@@ -65,6 +69,9 @@ async function route(req: Request, env: Env, user: SessionUser | null, url: URL)
   }
   const threadPosts = path.match(/^\/api\/threads\/(\d+)\/posts$/);
   if (threadPosts && method === "POST") return forum.createPost(req, env, user, Number(threadPosts[1]));
+
+  const bookmark = path.match(/^\/api\/threads\/(\d+)\/bookmark$/);
+  if (bookmark && method === "POST") return forum.toggleBookmark(req, env, user, Number(bookmark[1]));
 
   const post = path.match(/^\/api\/posts\/(\d+)$/);
   if (post) {

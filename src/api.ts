@@ -54,6 +54,7 @@ export interface ProfileView {
   recentThreads: ThreadSummary[];
   recentPosts: { id: number; body: string; createdAt: string; threadId: number; threadTitle: string }[];
   isSelf: boolean;
+  bookmarks: ThreadSummary[];
 }
 
 export const api = {
@@ -80,6 +81,7 @@ export const api = {
     post<{ id: number }>(`/threads/${threadId}/posts`, { body, quoteId }),
   updatePost: (id: number, body: string) => patch<{ ok: true }>(`/posts/${id}`, { body }),
   deletePost: (id: number) => del<{ ok: true }>(`/posts/${id}`),
+  toggleBookmark: (id: number) => post<{ bookmarked: boolean; count: number }>(`/threads/${id}/bookmark`),
   like: (targetType: "thread" | "post", targetId: number) =>
     post<{ liked: boolean; count: number }>("/likes", { targetType, targetId }),
   search: (q: string, page = 1) =>

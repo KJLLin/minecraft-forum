@@ -70,12 +70,13 @@ export async function getOverview(_req: Request, env: Env, user: SessionUser | n
     env.DB.prepare(
       `SELECT
         (SELECT COUNT(*) FROM users WHERE status != 'banned') AS users,
+        (SELECT COUNT(*) FROM users WHERE status != 'banned' AND last_seen_at >= ?2) AS online,
         (SELECT COUNT(*) FROM threads WHERE deleted = 0) AS threads,
         (SELECT COUNT(*) FROM posts WHERE deleted = 0) AS posts,
         (SELECT COUNT(*) FROM threads WHERE deleted = 0 AND created_at >= ?1) AS threads_today,
         (SELECT COUNT(*) FROM posts WHERE deleted = 0 AND created_at >= ?1) AS posts_today`,
     )
-      .bind(dayStart)
+      .bind(dayStart, new Date(Date.now() - 10 * 60_000).toISOString())
       .first<Row>(),
     env.DB.prepare(
       `SELECT c.id, c.slug, c.name, c.tagline, c.icon, c.accent, c.sort_order,
@@ -119,6 +120,7 @@ export async function getOverview(_req: Request, env: Env, user: SessionUser | n
   return json({
     stats: {
       users: Number(stats?.users ?? 0),
+      online: Number(stats?.online ?? 0),
       threads: Number(stats?.threads ?? 0),
       posts: Number(stats?.posts ?? 0),
       threadsToday: Number(stats?.threads_today ?? 0),
@@ -182,11 +184,12 @@ export async function getThread(req: Request, env: Env, user: SessionUser | null
   const url = new URL(req.url);
   const page = intParam(url.searchParams.get("page"), 1, 1, 999);
   const row = await env.DB.prepare(
-    `SELECT ${THREAD_COLUMNS}, t.body AS full_body, t.author_id AS op_author, t.category_id
+    `SELECT ${THREAD_COLUMNS}, t.body AS full_body, t.author_id AS op_author, t.category_id,
+       EXISTS(SELECT 1 FROM bookmarks b WHERE b.thread_id = t.id AND b.user_id = ?) AS bookmarked
      FROM threads t JOIN categories c ON c.id = t.category_id JOIN users u ON u.id = t.author_id
      WHERE t.id = ? AND t.deleted = 0`,
   )
-    .bind(id)
+    .bind(user?.id ?? -1, id)
     .first<Row>();
   if (!row) throw new HttpError(404, "帖子不存在或已被删除");
 
@@ -220,6 +223,7 @@ export async function getThread(req: Request, env: Env, user: SessionUser | null
     body: String(row.full_body),
     excerpt: undefined,
     canEdit,
+    bookmarked: Number(row.bookmarked ?? 0) === 1,
     canModerate: isMod(user),
     page,
     pageCount: pageOf(Number(totalPosts?.n ?? 0), PAGE_SIZE),
@@ -479,4 +483,27 @@ export async function getCategories(_req: Request, env: Env) {
      FROM categories c ORDER BY c.sort_order`,
   ).all<Row>();
   return json({ items: results.map((r) => ({ ...categoryOf(r), postRole: r.post_role })) });
+}
+
+export async function toggleBookmark(req: Request, env: Env, user: SessionUser | null, threadId: number) {
+  const me = requireWritable(user);
+  rateLimit(`bookmark:${me.id}`, 60, 60_000);
+  const thread = await env.DB.prepare("SELECT id, like_count FROM threads WHERE id = ? AND deleted = 0")
+    .bind(threadId)
+    .first<Row>();
+  if (!thread) throw new HttpError(404, "帖子不存在或已被删除");
+  const existing = await env.DB.prepare("SELECT 1 AS ok FROM bookmarks WHERE user_id = ? AND thread_id = ?")
+    .bind(me.id, threadId)
+    .first<Row>();
+  if (existing) {
+    await env.DB.prepare("DELETE FROM bookmarks WHERE user_id = ? AND thread_id = ?").bind(me.id, threadId).run();
+  } else {
+    await env.DB.prepare("INSERT INTO bookmarks (user_id, thread_id, created_at) VALUES (?, ?, ?)")
+      .bind(me.id, threadId, nowIso())
+      .run();
+  }
+  const count = await env.DB.prepare("SELECT COUNT(*) AS n FROM bookmarks WHERE thread_id = ?")
+    .bind(threadId)
+    .first<{ n: number }>();
+  return json({ bookmarked: !existing, count: Number(count?.n ?? 0) });
 }

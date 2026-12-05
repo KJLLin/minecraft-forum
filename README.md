@@ -18,12 +18,13 @@
 - 根据用户名哈希生成 8×8 方块头像，自动带发型 / 眼镜 / 胡子变体
 - 30 天会话，HttpOnly Cookie，Session Token 只存哈希
 - 个人资料：简介、签名档、修改密码、每日签到
+- 在线状态：每次请求按 5 分钟节流写 `last_seen_at`，首页显示「在线 / 玩家总数」
 
 **发帖与讨论**
 
 - 八个版块：公告板（仅版主）、综合、建筑、红石、模组、服务器、求助、闲聊
 - Markdown 正文 + 实时预览，DOMPurify 白名单清洗
-- 引用回复、@提及、点赞、编辑、删除、举报
+- 引用回复、@提及、点赞、收藏、编辑、删除、举报
 - 版主可置顶、锁定、删帖；公告板只允许版主发帖
 - 草稿自动保存在 localStorage，刷新不丢
 
@@ -38,6 +39,8 @@
 - 全站搜索（主题 + 玩家）
 - 版块内三种排序：最新回复 / 本周热门 / 最多点赞
 - 玩家排行榜、活跃玩家、今日矿脉
+- 主题收藏夹：帖子页一键收藏，个人主页单独一栏，最多展示最近 8 个
+- RSS 2.0（`/feed.xml`，最新 20 帖）与站点地图（`/sitemap.xml`），`robots.txt` 自动带上当前域名
 - 举报队列、用户封禁 / 禁言 / 角色调整
 
 **界面**
@@ -48,6 +51,8 @@
 - 像素字体：中文用 Fusion Pixel 12px，拉丁与代码用 Monocraft
 - 移动端底部 dock、`viewport-fit=cover`、安全区适配
 - 动效克制：只做一次 hero 入场 stagger、按钮按压、toast、modal，全部 `transform/opacity`，并尊重 `prefers-reduced-motion`
+- 可访问性：跳转链接直达 `main`、表单错误行内提示、密码显隐按钮、modal 焦点陷阱与恢复、toast `aria-live`
+- 路由级懒加载 + `ErrorBoundary`：Markdown 解析器只在帖子/发帖页加载，某个页面崩了也只显示「区块加载失败」而不是整站白屏
 
 ![主题详情](docs/thread.png)
 
@@ -60,12 +65,12 @@
 | 前端 | Vite 6 + React 19 + TypeScript + React Router 7 |
 | Markdown | marked + DOMPurify |
 | 后端 | 单个 Cloudflare Worker（`worker/index.ts`） |
-| 数据库 | Cloudflare D1（SQLite），8 张表 |
+| 数据库 | Cloudflare D1（SQLite），9 张表 |
 | 静态资源 | Workers Assets，SPA fallback，`/api/*` 先走 Worker |
 | 测试 | Vitest（等级/经验规则单测） |
 | CI | GitHub Actions（类型检查 + 单测 + 构建） |
 
-前端构建产物约 410 KB JS（gzip 130 KB）、40 KB CSS（gzip 9 KB），字体约 830 KB，全部走 Cloudflare 边缘缓存。
+前端按路由拆包：入口约 288 KB（gzip 92 KB），首页、帖子、发帖、个人页各自独立 chunk，Markdown 运行时（marked + DOMPurify，约 72 KB）只在需要渲染正文时加载。CSS 约 43 KB（gzip 9 KB），字体约 830 KB，全部走 Cloudflare 边缘缓存。
 
 ## 本地跑起来
 
@@ -165,6 +170,7 @@ npx wrangler d1 execute DB --remote --command "DELETE FROM users WHERE username 
 - 默认 **10,000 次迭代**，是为 Workers 免费版 10 ms CPU 限额留的余量。升级到付费版可以改回 `100_000`，新注册自动用新参数。
 - Cookie：`HttpOnly` + `SameSite=Lax` + HTTPS 下 `Secure`；Session Token 只存 SHA-256。
 - 所有写接口校验 `Origin`，防 CSRF；HTML 走 DOMPurify；SQL 全部参数化。
+- 响应头在 `public/_headers`：CSP（`default-src 'self'`，脚本只允许同源）、`X-Frame-Options: DENY`、`nosniff`、`Referrer-Policy`、`Permissions-Policy`、HSTS；字体与贴图长缓存。
 - 注册、登录、发帖、回复、点赞、举报都有内存级频率限制。它是单 isolate 内的近似限流，不是分布式限流，别拿它当抗 DDoS。
 - 没有邮箱验证、找回密码、图片上传。图片请在正文里用外链 Markdown；想支持上传得接 R2 或图床。
 - 免费版参考：Workers 每天 10 万请求、单次 10 ms CPU；D1 5 GB 存储、每天有读/写行数上限。具体额度以 Cloudflare 后台为准。
@@ -173,9 +179,12 @@ npx wrangler d1 execute DB --remote --command "DELETE FROM users WHERE username 
 
 ```
 migrations/0001_init.sql     表结构 + 版块种子
-seed.sql                     演示数据（8 人 / 10 帖 / 18 回复 / 30 赞）
+migrations/0002_bookmarks.sql 收藏夹表
+seed.sql                     演示数据（8 人 / 10 帖 / 18 回复 / 30 赞 / 6 收藏）
 shared/                      前后端共用的类型与经验规则（含单测）
-worker/                      Worker 路由、认证、帖子、用户、管理 API
+worker/                      Worker 路由、认证、帖子、用户、管理 API、RSS/Sitemap
+public/_headers              安全响应头与静态资源缓存策略
+public/robots.txt            robots（实际由 Worker 动态补全 Sitemap 域名）
 src/                         React 前端：页面、组件、样式
 public/textures/             程序化生成的 16×16 方块贴图
 public/fonts/                Fusion Pixel + Monocraft（OFL 1.1）

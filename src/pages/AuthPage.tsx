@@ -13,6 +13,7 @@ export function AuthPage() {
   const [tab, setTab] = useState<"login" | "register">(mode);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [showPw, setShowPw] = useState(false);
   const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -96,15 +97,30 @@ export function AuthPage() {
             </div>
             <div className="field">
               <label htmlFor="password">密码</label>
-              <input
-                id="password"
-                className="input"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder={tab === "register" ? "至少 8 位" : "输入密码"}
-                required
-              />
+              <div className="input-wrap">
+                <input
+                  id="password"
+                  className="input"
+                  type={showPw ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder={tab === "register" ? "至少 8 位" : "输入密码"}
+                  minLength={8}
+                  maxLength={64}
+                  autoComplete={tab === "login" ? "current-password" : "new-password"}
+                  required
+                />
+                <button
+                  type="button"
+                  className="pw-toggle"
+                  onClick={() => setShowPw((v) => !v)}
+                  aria-label={showPw ? "隐藏密码" : "显示密码"}
+                  aria-pressed={showPw}
+                >
+                  {showPw ? "隐藏" : "显示"}
+                </button>
+              </div>
+              {tab === "register" && <p className="field-hint">8–64 位，尽量带上数字或符号。</p>}
             </div>
             {tab === "register" && (
               <div className="field">
@@ -112,7 +128,7 @@ export function AuthPage() {
                 <input
                   id="confirm"
                   className="input"
-                  type="password"
+                  type={showPw ? "text" : "password"}
                   value={confirm}
                   onChange={(e) => setConfirm(e.target.value)}
                   placeholder="再输一次"

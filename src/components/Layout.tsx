@@ -39,6 +39,7 @@ export function Layout({ children }: { children: ReactNode }) {
   return (
     <>
       <ScrollToTop />
+      <a href="#main" className="skip-link">跳到主要内容</a>
       <header className="site-header">
         <div className="topbar container">
           <Link to="/" className="brand" aria-label="方块论坛首页">
@@ -123,7 +124,7 @@ export function Layout({ children }: { children: ReactNode }) {
         </nav>
       </header>
 
-      <main className="page">{children}</main>
+      <main className="page" id="main" tabIndex={-1}>{children}</main>
 
       <footer className="site-footer">
         <div className="container footer-grid">
@@ -139,6 +140,7 @@ export function Layout({ children }: { children: ReactNode }) {
             <Link to="/categories">全部版块</Link>
             <Link to="/leaderboard">玩家排行</Link>
             <Link to="/new">发布新帖</Link>
+            <a href="/feed.xml" type="application/rss+xml">RSS 订阅</a>
           </div>
           <div className="footer-col">
             <p className="footer-head">技术</p>

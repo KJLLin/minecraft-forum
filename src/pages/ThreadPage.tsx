@@ -66,6 +66,20 @@ export function ThreadPage() {
     }
   };
 
+  const bookmark = async () => {
+    if (!user || !data) {
+      push("先登录才能收藏", "info");
+      return;
+    }
+    try {
+      const res = await api.toggleBookmark(data.id);
+      setData((prev) => (prev ? { ...prev, bookmarked: res.bookmarked } : prev));
+      push(res.bookmarked ? "已放进收藏夹" : "已从收藏夹移除", "info");
+    } catch (err) {
+      push(errorText(err), "error");
+    }
+  };
+
   const submitReply = async () => {
     if (!data) return;
     if (reply.trim().length < 2) {
@@ -261,6 +275,14 @@ export function ThreadPage() {
           <button className={`like-btn ${data.liked ? "is-on" : ""}`} onClick={() => like("thread", data.id)} aria-pressed={data.liked}>
             <PixelIcon name="heart" size={14} />
             {data.likeCount}
+          </button>
+          <button
+            className={`btn btn-ghost btn-sm ${data.bookmarked ? "is-bookmarked" : ""}`}
+            onClick={bookmark}
+            aria-pressed={!!data.bookmarked}
+          >
+            <PixelIcon name="book" size={13} />
+            {data.bookmarked ? "已收藏" : "收藏"}
           </button>
           <button className="btn btn-ghost btn-sm" onClick={share}>
             <PixelIcon name="arrow" size={13} />
