@@ -15,8 +15,8 @@
 | `arrow.png` | `icons/next-page.png` | 复制链接 |
 | `pin.png` | `icons/large-arrow-up.png` | 置顶 |
 | `shield.png` | `icons/hammer-anvil.png` | 管理台 |
-| `book.png` / `book-done.png` | `items/book-normal.png` / `book-written.png` | 收藏（未收藏 / 已收藏） |
-| `compass.png` | `items/compass-up.png` | 版块 |
+| `book.png` / `book-done.png` | `items/book-normal.png` / `book-written.png` | 收藏（未收藏 / 已收藏）、版块列表标题 |
+| `compass.png` | `items/compass-up.png` | 首页（导航首格，指向主城出生点） |
 | `sun.png` / `moon.png` | `items/clock-day.png` / `clock-night.png` | 白天 / 夜间主题 |
 | `eye.png` | `items/ender-eye.png` | 浏览数 |
 | `diamond.png` / `emerald.png` / `star.png` | `items/diamond.png` 等 | 经验 / 成就 |
@@ -25,6 +25,9 @@
 | `user.png` | `items/wooden-armorstand.png` | 玩家 |
 | `alert.png` | `blocks/redstone-lamp-on.png` | 举报 |
 | `torch.png` / `planks.png` / `grass.png` | `blocks/` 同名平面贴图 | 版面点缀 |
+
+导航里 `/c/*` 版块用的不是上表物品图，而是 `public/blocks/` 的等轴测方块；所以首页、版块标题这类
+非版块位置要避开草方块、书架这些已属某个版块的图形，否则会出现两个格子贴同一张图。
 
 来源二：原版资源包镜像 [mcasset.cloud](https://mcasset.cloud)（1.21.4）——
 `item/bell.png`、`item/spyglass.png`、`entity/shield_base_nopattern.png` 在本主题里没有对应文件。
