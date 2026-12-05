@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { ApiError, api } from "./api";
+import { ApiError, UNAUTHORIZED_EVENT, api } from "./api";
 import type { UserDTO } from "../shared/types";
 
 /* ------------------------------------------------------------------ toasts */
@@ -115,6 +115,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     void refresh();
   }, [refresh]);
 
+  // A 401 from any call means the cookie expired or was cleared elsewhere.
+  // Drop the cached identity right away so the header stops showing a ghost login.
+  useEffect(() => {
+    let last = 0;
+    const onUnauthorized = () => {
+      const now = Date.now();
+      if (now - last < 4000) return;
+      last = now;
+      setUser(null);
+      setUnread(0);
+      push("登录状态已过期，请重新登录", "error", "刷新页面不会丢草稿");
+    };
+    window.addEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
+    return () => window.removeEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
+  }, [push]);
+
   const login = useCallback(
     async (username: string, password: string) => {
       const { user: next } = await api.login(username, password);
@@ -180,7 +196,19 @@ export function useTheme() {
   return { theme, toggle };
 }
 
+type PushToast = (title: string, kind?: ToastKind, detail?: string) => void;
+
+/**
+ * Show a failure. 401s are already announced by the session guard, so they are
+ * skipped here to avoid two toasts for one expired cookie.
+ */
+export function notifyError(push: PushToast, err: unknown) {
+  if (err instanceof ApiError && err.status === 401) return;
+  push(errorText(err), "error");
+}
+
 export function errorText(err: unknown) {
   if (err instanceof ApiError) return err.message;
+  if (err instanceof Error && err.message) return err.message;
   return "网络不太稳定，再试一次";
 }

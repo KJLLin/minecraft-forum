@@ -3,7 +3,7 @@ import { api } from "../api";
 import { useApi, usePageTitle } from "../lib/hooks";
 import { PixelIcon } from "../components/PixelIcon";
 import { BlockIcon } from "../components/BlockIcon";
-import { Btn, BtnLink, Empty, Pagination, Panel, Skeleton, Tag } from "../components/Bits";
+import { Btn, BtnLink, Empty, ErrorState, Pagination, Panel, Skeleton, Tag } from "../components/Bits";
 import { timeAgo, num } from "../lib/format";
 
 const SORTS = [
@@ -17,13 +17,15 @@ export function CategoryPage() {
   const [params, setParams] = useSearchParams();
   const sort = params.get("sort") ?? "latest";
   const page = Math.max(1, Number(params.get("page") ?? 1));
-  const { data, loading, error } = useApi(() => api.category(slug, sort, page), [slug, sort, page]);
+  const { data, loading, error, retriable, retry } = useApi(() => api.category(slug, sort, page), [slug, sort, page]);
   usePageTitle(data?.category.name);
 
   const go = (next: Record<string, string | number>) => {
     const p = new URLSearchParams(params);
     Object.entries(next).forEach(([k, v]) => p.set(k, String(v)));
     setParams(p);
+    // New page or sort: start reading from the top instead of mid-list.
+    if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   return (
@@ -38,7 +40,14 @@ export function CategoryPage() {
           {data?.category.name ?? "版块"}
         </span>
       </nav>
-      {error && <div className="form-error">{error}</div>}
+      {error && !data && (
+        <ErrorState
+          message={error}
+          detail={retriable ? "网络不太稳定，再试一次。" : "这个版块可能被改名或删掉了。"}
+          onRetry={retriable ? retry : undefined}
+          backTo="/categories"
+        />
+      )}
       <div className="section-head" style={{ marginTop: 0 }}>
         <div>
           <h1 className="section-title" style={{ fontSize: 30 }}>

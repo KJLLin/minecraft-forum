@@ -3,25 +3,81 @@ import type {
   ThreadDetail, ThreadSummary, UserDTO,
 } from "../shared/types";
 
+import { failureFrom, isRetriable, parseJsonText } from "./lib/http";
+
+export type ApiErrorKind = "http" | "network" | "timeout";
+
 export class ApiError extends Error {
-  constructor(public status: number, message: string) {
+  constructor(public status: number, message: string, public kind: ApiErrorKind = "http") {
     super(message);
+  }
+  /** Network blips and 5xx are worth retrying; a 404 or 403 is not. */
+  get retriable() {
+    return this.kind !== "http" || isRetriable(this.status);
   }
 }
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const res = await fetch(`/api${path}`, {
-    ...init,
-    credentials: "same-origin",
-    headers: {
-      ...(init.body ? { "content-type": "application/json" } : {}),
-      ...init.headers,
-    },
-  });
-  const text = await res.text();
-  const data = text ? JSON.parse(text) : null;
-  if (!res.ok) throw new ApiError(res.status, data?.error ?? "请求失败");
+/** Fired once per failed call when the session cookie is gone, so the shell can react. */
+export const UNAUTHORIZED_EVENT = "craft:unauthorized";
+
+const TIMEOUT_MS = 20_000;
+
+function sleep(ms: number) {
+  return new Promise((resolve) => window.setTimeout(resolve, ms));
+}
+
+async function once<T>(path: string, init: RequestInit): Promise<T> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), TIMEOUT_MS);
+  let res: Response;
+  try {
+    res = await fetch(`/api${path}`, {
+      ...init,
+      credentials: "same-origin",
+      signal: controller.signal,
+      headers: {
+        ...(init.body ? { "content-type": "application/json" } : {}),
+        ...init.headers,
+      },
+    });
+  } catch (err) {
+    if ((err as Error)?.name === "AbortError") {
+      throw new ApiError(0, "请求超时了，检查网络后重试", "timeout");
+    }
+    throw new ApiError(0, "网络连不上，检查网络后重试", "network");
+  } finally {
+    window.clearTimeout(timer);
+  }
+
+  const text = await res.text().catch(() => "");
+  if (!res.ok) {
+    if (res.status === 401 && !path.startsWith("/auth/")) {
+      window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
+    }
+    const failure = failureFrom(res.status, text);
+    throw new ApiError(failure.status, failure.message);
+  }
+  if (!text) return null as T;
+  const data = parseJsonText(text);
+  if (data === null) throw new ApiError(res.status, "服务返回了无法识别的内容，稍后再试", "network");
   return data as T;
+}
+
+/**
+ * Read-only calls get one silent retry: mobile networks drop the first packet
+ * often enough that this alone removes most "点一下就好了" moments.
+ * Writes are never retried, so a reply can never be posted twice.
+ */
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const method = (init.method ?? "GET").toUpperCase();
+  const idempotent = method === "GET" || method === "HEAD";
+  try {
+    return await once<T>(path, init);
+  } catch (err) {
+    if (!idempotent || !(err instanceof ApiError) || err.status !== 0) throw err;
+    await sleep(350);
+    return once<T>(path, init);
+  }
 }
 
 const get = <T>(path: string) => request<T>(path);

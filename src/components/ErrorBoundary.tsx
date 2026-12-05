@@ -25,7 +25,8 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
           <h1>区块加载失败</h1>
           <p>这个页面在渲染时崩了。你的存档还在，刷新一下通常就能回来。</p>
           <div className="crash-actions">
-            <button className="btn btn-primary" onClick={() => location.reload()}>重新加载</button>
+            <button className="btn btn-primary" onClick={() => this.setState({ error: null })}>重试渲染</button>
+            <button className="btn" onClick={() => location.reload()}>刷新页面</button>
             <a className="btn" href="/">回到出生点</a>
           </div>
           <pre className="crash-detail">{this.state.error.message}</pre>

@@ -27,6 +27,42 @@ export function ScrollToTop() {
   return null;
 }
 
+/**
+ * A quiet pill that only shows up when the network really drops.
+ * The app keeps rendering cached data, so a full-screen error would be overkill.
+ */
+function ConnectionPill() {
+  const [state, setState] = useState<"on" | "off" | "back">("on");
+
+  useEffect(() => {
+    let timer = 0;
+    const goOffline = () => {
+      window.clearTimeout(timer);
+      setState("off");
+    };
+    const goOnline = () => {
+      setState("back");
+      timer = window.setTimeout(() => setState("on"), 2600);
+    };
+    if (!navigator.onLine) setState("off");
+    window.addEventListener("offline", goOffline);
+    window.addEventListener("online", goOnline);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("offline", goOffline);
+      window.removeEventListener("online", goOnline);
+    };
+  }, []);
+
+  if (state === "on") return null;
+  return (
+    <div className={`conn-pill conn-${state}`} role="status" aria-live="polite">
+      <span className="conn-dot" aria-hidden="true" />
+      {state === "off" ? "网络已断开，恢复后可以继续操作" : "网络恢复了"}
+    </div>
+  );
+}
+
 export function Layout({ children }: { children: ReactNode }) {
   const { user, unread } = useAuth();
   const { theme, toggle } = useTheme();
@@ -40,6 +76,7 @@ export function Layout({ children }: { children: ReactNode }) {
   return (
     <>
       <ScrollToTop />
+      <ConnectionPill />
       <a href="#main" className="skip-link">跳到主要内容</a>
       <header className="site-header">
         <div className="topbar container">
@@ -99,8 +136,8 @@ export function Layout({ children }: { children: ReactNode }) {
               </Link>
             ) : (
               <div className="auth-actions">
-                <Link to="/login" className="btn btn-ghost btn-sm">登录</Link>
-                <Link to="/login?mode=register" className="btn btn-primary btn-sm">注册</Link>
+                <Link to={`/login?next=${encodeURIComponent(location.pathname + location.search)}`} className="btn btn-ghost btn-sm">登录</Link>
+                <Link to={`/login?mode=register&next=${encodeURIComponent(location.pathname + location.search)}`} className="btn btn-primary btn-sm">注册</Link>
               </div>
             )}
           </div>

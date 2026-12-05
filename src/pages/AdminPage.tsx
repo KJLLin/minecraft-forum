@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api";
-import { useApi } from "../lib/hooks";
-import { useAuth, useToast, errorText } from "../state";
+import { useApi, useDebounced } from "../lib/hooks";
+import { useAuth, useToast, notifyError } from "../state";
 import { PixelIcon } from "../components/PixelIcon";
-import { Btn, Empty, Panel, Skeleton, Tag } from "../components/Bits";
+import { Btn, Empty, ErrorState, Panel, Skeleton, Tag } from "../components/Bits";
 import { timeAgo, shortDate, statusName } from "../lib/format";
 
 export function AdminPage() {
@@ -17,7 +17,8 @@ export function AdminPage() {
   const [busy, setBusy] = useState(false);
 
   const reports = useApi(() => api.adminReports(), []);
-  const users = useApi(() => api.adminUsers(q), [q]);
+  const query = useDebounced(q, 300);
+  const users = useApi(() => api.adminUsers(query), [query]);
 
   if (!isMod) {
     return (
@@ -27,14 +28,15 @@ export function AdminPage() {
     );
   }
 
-  const run = async (fn: () => Promise<unknown>, msg: string) => {
+  // Refresh the list in place instead of a full page reload: faster and keeps the tab state.
+  const run = async (fn: () => Promise<unknown>, msg: string, refresh?: () => void) => {
     setBusy(true);
     try {
       await fn();
       push(msg);
-      window.location.reload();
+      refresh?.();
     } catch (err) {
-      push(errorText(err), "error");
+      notifyError(push, err);
     } finally {
       setBusy(false);
     }
@@ -59,7 +61,16 @@ export function AdminPage() {
       {tab === "reports" && (
         <Panel className="table-wrap">
           {reports.loading && <Skeleton rows={4} />}
-          {reports.error && <div className="form-error" style={{ margin: 12 }}>{reports.error}</div>}
+          {reports.error && (
+            <div style={{ padding: 12 }}>
+              <ErrorState
+                message={reports.error}
+                detail="举报列表没加载出来。"
+                onRetry={reports.retry}
+                icon="shield"
+              />
+            </div>
+          )}
           <table className="data-table">
             <thead>
               <tr><th>ID</th><th>举报人</th><th>对象</th><th>理由</th><th>时间</th><th>状态</th><th>操作</th></tr>
@@ -79,7 +90,7 @@ export function AdminPage() {
                   <td>{r.status === "open" ? <Tag color="var(--redstone)">待处理</Tag> : <Tag>已处理</Tag>}</td>
                   <td>
                     {r.status === "open" && (
-                      <Btn size="sm" disabled={busy} onClick={() => run(() => api.resolveReport(r.id), "已标记处理")}>
+                      <Btn size="sm" disabled={busy} onClick={() => run(() => api.resolveReport(r.id), "已标记处理", reports.retry)}>
                         标记处理
                       </Btn>
                     )}
@@ -99,6 +110,9 @@ export function AdminPage() {
           <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
             <input className="input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="按用户名搜索" aria-label="搜索玩家" />
           </div>
+          {users.error && (
+            <ErrorState message={users.error} detail="玩家列表没加载出来。" onRetry={users.retry} icon="user" />
+          )}
           <Panel className="table-wrap">
             {users.loading && <Skeleton rows={4} />}
             <table className="data-table">
@@ -119,14 +133,14 @@ export function AdminPage() {
                         {isAdmin && u.role !== "admin" && u.id !== user?.id && (
                           <>
                             {u.role === "user"
-                              ? <Btn size="sm" onClick={() => run(() => api.adminUpdateUser(u.id, { role: "mod" }), "已设为版主")}>设为版主</Btn>
-                              : <Btn size="sm" onClick={() => run(() => api.adminUpdateUser(u.id, { role: "user" }), "已取消版主")}>取消版主</Btn>}
+                              ? <Btn size="sm" onClick={() => run(() => api.adminUpdateUser(u.id, { role: "mod" }), "已设为版主", users.retry)}>设为版主</Btn>
+                              : <Btn size="sm" onClick={() => run(() => api.adminUpdateUser(u.id, { role: "user" }), "已取消版主", users.retry)}>取消版主</Btn>}
                             {u.status === "banned"
-                              ? <Btn size="sm" onClick={() => run(() => api.adminUpdateUser(u.id, { status: "active" }), "已解封")}>解封</Btn>
-                              : <Btn size="sm" variant="danger" onClick={() => run(() => api.adminUpdateUser(u.id, { status: "banned" }), "已封禁")}>封禁</Btn>}
+                              ? <Btn size="sm" onClick={() => run(() => api.adminUpdateUser(u.id, { status: "active" }), "已解封", users.retry)}>解封</Btn>
+                              : <Btn size="sm" variant="danger" onClick={() => run(() => api.adminUpdateUser(u.id, { status: "banned" }), "已封禁", users.retry)}>封禁</Btn>}
                             {u.status === "muted"
                               ? <Btn size="sm" onClick={() => run(() => api.adminUpdateUser(u.id, { status: "active" }), "已解除禁言")}>解除禁言</Btn>
-                              : <Btn size="sm" onClick={() => run(() => api.adminUpdateUser(u.id, { status: "muted" }), "已禁言")}>禁言</Btn>}
+                              : <Btn size="sm" onClick={() => run(() => api.adminUpdateUser(u.id, { status: "muted" }), "已禁言", users.retry)}>禁言</Btn>}
                           </>
                         )}
                       </div>

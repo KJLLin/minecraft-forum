@@ -9,5 +9,19 @@
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
 
-/textures/*
+# Vite fingerprints these, so they can be cached forever.
+/assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+/textures/*
+  Cache-Control: public, max-age=604800
+
+/blocks/*
+  Cache-Control: public, max-age=604800
+
+/ui/*
+  Cache-Control: public, max-age=604800
+
+# The shell must revalidate or a deploy would never reach returning visitors.
+/index.html
+  Cache-Control: no-cache

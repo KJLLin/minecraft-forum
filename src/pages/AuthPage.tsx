@@ -19,9 +19,13 @@ export function AuthPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => setTab(mode), [mode]);
+
+  // Send people back where they came from (e.g. a reply box they could not use yet).
+  const next = params.get("next");
+  const afterAuth = next && next.startsWith("/") ? next : "/";
   useEffect(() => {
-    if (user) navigate("/", { replace: true });
-  }, [user, navigate]);
+    if (user) navigate(afterAuth, { replace: true });
+  }, [user, navigate, afterAuth]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,8 +37,7 @@ export function AuthPage() {
     try {
       if (tab === "login") await login(username.trim(), password);
       else await register(username.trim(), password);
-      const next = params.get("next");
-      navigate(next && next.startsWith("/") ? next : "/");
+      // The effect above handles the redirect once auth state lands.
     } catch (err) {
       setError(errorText(err));
     } finally {

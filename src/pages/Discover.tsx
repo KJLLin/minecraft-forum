@@ -5,8 +5,9 @@ import { useApi } from "../lib/hooks";
 import { PixelIcon } from "../components/PixelIcon";
 import { BlockIcon } from "../components/BlockIcon";
 import { Avatar } from "../components/Avatar";
-import { Empty, Panel, Skeleton, Tag, Pagination } from "../components/Bits";
+import { Empty, ErrorState, Panel, Skeleton, Tag, Pagination } from "../components/Bits";
 import { timeAgo } from "../lib/format";
+import { useAuth, useToast, notifyError } from "../state";
 
 export function SearchPage() {
   const [params, setParams] = useSearchParams();
@@ -16,7 +17,7 @@ export function SearchPage() {
 
   useEffect(() => setText(q), [q]);
 
-  const { data, loading, error } = useApi(() => api.search(q, page), [q, page]);
+  const { data, loading, error, retriable, retry } = useApi(() => api.search(q, page), [q, page], { enabled: q.trim().length > 0 });
 
   return (
     <div className="container page-top">
@@ -44,7 +45,14 @@ export function SearchPage() {
       {!q && (
         <Empty icon="search" title="想找点什么？" detail="输入关键词，比如「史莱姆农场」「光影推荐」「联机」。" />
       )}
-      {error && <div className="form-error">{error}</div>}
+      {error && (
+        <ErrorState
+          message={error}
+          detail={retriable ? "搜索服务没响应，再试一次。" : "换个关键词试试。"}
+          onRetry={retriable ? retry : undefined}
+          icon="search"
+        />
+      )}
 
       {q && (
         <>
@@ -103,6 +111,7 @@ export function SearchPage() {
                     const next = new URLSearchParams(params);
                     next.set("page", String(p));
                     setParams(next);
+                    window.scrollTo({ top: 0, behavior: "smooth" });
                   }}
                 />
               )}
@@ -115,7 +124,7 @@ export function SearchPage() {
 }
 
 export function LeaderboardPage() {
-  const { data, loading } = useApi(() => api.leaderboard(), []);
+  const { data, loading, error, retriable, retry } = useApi(() => api.leaderboard(), []);
 
   return (
     <div className="container page-top">
@@ -123,6 +132,14 @@ export function LeaderboardPage() {
         <h1 className="section-title"><PixelIcon name="crown" size={24} />玩家排行</h1>
         <span className="section-note">按经验值排序 · 前 20 名</span>
       </div>
+      {error && !data && (
+        <ErrorState
+          message={error}
+          detail={retriable ? "排行榜没加载出来，重试一下。" : "排行榜暂时不可用。"}
+          onRetry={retriable ? retry : undefined}
+          icon="crown"
+        />
+      )}
       <Panel className="rank-list">
         {loading && <Skeleton rows={6} />}
         {(data?.players ?? []).map((p) => (
@@ -143,7 +160,7 @@ export function LeaderboardPage() {
 }
 
 export function CategoriesPage() {
-  const { data, loading } = useApi(() => api.categories(), []);
+  const { data, loading, error, retriable, retry } = useApi(() => api.categories(), []);
 
   return (
     <div className="container page-top">
@@ -151,6 +168,14 @@ export function CategoriesPage() {
         <h1 className="section-title"><PixelIcon name="compass" size={24} />全部版块</h1>
         <span className="section-note">八个据点，随便逛</span>
       </div>
+      {error && !data && (
+        <ErrorState
+          message={error}
+          detail={retriable ? "版块列表没拿到，重试一下。" : "版块列表暂时不可用。"}
+          onRetry={retriable ? retry : undefined}
+          icon="compass"
+        />
+      )}
       <Panel className="server-list">
         {loading && <Skeleton rows={6} />}
         {(data?.items ?? []).map((c) => (
@@ -172,13 +197,21 @@ export function CategoriesPage() {
 }
 
 export function NotificationsPage() {
-  const { data, loading } = useApi(() => api.notifications(), []);
+  const { data, setData, loading, error, retriable, retry } = useApi(() => api.notifications(), []);
+  const { setUnread } = useAuth();
+  const { push } = useToast();
   const [read, setRead] = useState(false);
 
+  // Update in place instead of reloading: keeps scroll position and avoids a full refetch.
   const markAll = async () => {
-    await api.readNotifications();
-    setRead(true);
-    window.location.reload();
+    try {
+      await api.readNotifications();
+      setRead(true);
+      setUnread(0);
+      setData((prev) => (prev ? { ...prev, unread: 0, items: prev.items.map((n) => ({ ...n, read: true })) } : prev));
+    } catch (err) {
+      notifyError(push, err);
+    }
   };
 
   return (
@@ -189,6 +222,14 @@ export function NotificationsPage() {
           <button className="btn btn-sm" onClick={markAll}>全部标记已读</button>
         )}
       </div>
+      {error && !data && (
+        <ErrorState
+          message={error}
+          detail={retriable ? "通知没加载出来，重试一下。" : "通知暂时不可用。"}
+          onRetry={retriable ? retry : undefined}
+          icon="bell"
+        />
+      )}
       <Panel className="rail-panel">
         {loading && <Skeleton rows={5} />}
         {(data?.items ?? []).length === 0 && !loading && (

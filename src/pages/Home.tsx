@@ -2,11 +2,11 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api";
 import { useApi } from "../lib/hooks";
-import { useAuth, useToast, errorText } from "../state";
+import { useAuth, useToast, notifyError } from "../state";
 import { PixelIcon } from "../components/PixelIcon";
 import { BlockIcon } from "../components/BlockIcon";
 import { Avatar } from "../components/Avatar";
-import { Btn, BtnLink, LevelBar, Panel, Skeleton, Tag } from "../components/Bits";
+import { Btn, BtnLink, ErrorState, LevelBar, Panel, Skeleton, Tag } from "../components/Bits";
 import { timeAgo, num } from "../lib/format";
 
 function HeroLand() {
@@ -30,12 +30,14 @@ function HeroLand() {
 }
 
 export function Home() {
-  const { data, loading, error } = useApi(() => api.overview(), []);
+  const { data, loading, error, retriable, retry } = useApi(() => api.overview(), []);
   const { user, checkin } = useAuth();
   const { push } = useToast();
   const [busy, setBusy] = useState(false);
 
   const stats = data?.stats;
+  // While the first request is in flight show "…", but a failed load should read as "—", not as endless loading.
+  const unknown = loading ? "…" : "—";
   const categories = data?.categories ?? [];
 
   const onCheckin = async () => {
@@ -43,7 +45,7 @@ export function Home() {
     try {
       await checkin();
     } catch (err) {
-      push(errorText(err), "error");
+      notifyError(push, err);
     } finally {
       setBusy(false);
     }
@@ -117,15 +119,15 @@ export function Home() {
             <div className="server-rows">
               <div className="server-row">
                 <span>在线 / 玩家总数</span>
-                <b>{stats ? `${num(stats.online)} / ${num(stats.users)}` : "…"}</b>
+                <b>{stats ? `${num(stats.online)} / ${num(stats.users)}` : unknown}</b>
               </div>
               <div className="server-row">
                 <span>主题 / 发言</span>
-                <b>{stats ? `${num(stats.threads)} / ${num(stats.posts)}` : "…"}</b>
+                <b>{stats ? `${num(stats.threads)} / ${num(stats.posts)}` : unknown}</b>
               </div>
               <div className="server-row">
                 <span>今日新帖</span>
-                <b>{stats ? stats.threadsToday : "…"}</b>
+                <b>{stats ? stats.threadsToday : unknown}</b>
               </div>
             </div>
             <div className="server-card-foot">
@@ -143,7 +145,15 @@ export function Home() {
       </section>
 
       <div className="container">
-        {error && <div className="form-error" style={{ marginTop: 20 }}>{error}：数据库可能还没初始化。</div>}
+        {error && (
+          <div style={{ marginTop: 20 }}>
+            <ErrorState
+              message={error}
+              detail={retriable ? "大概是网络抖了一下，点一下重试。" : "数据库可能还没初始化，稍后再来看看。"}
+              onRetry={retriable ? retry : undefined}
+            />
+          </div>
+        )}
         <div className="home-grid" style={{ marginTop: 34 }}>
           <div>
             <section className="section" style={{ marginTop: 0 }}>

@@ -31,7 +31,7 @@
 - Markdown 正文 + 实时预览，DOMPurify 白名单清洗
 - 引用回复、@提及、点赞、收藏、编辑、删除、举报
 - 版主可置顶、锁定、删帖；公告板只允许版主发帖
-- 草稿自动保存在 localStorage，刷新不丢
+- 草稿自动保存在 localStorage，刷新不丢；回复草稿按帖子分开存，`Ctrl/⌘ + Enter` 直接发送
 
 **成长与通知**
 
@@ -59,7 +59,18 @@
 - 移动端底部 dock、`viewport-fit=cover`、安全区适配
 - 动效克制：只做一次 hero 入场 stagger、按钮按压、toast、modal，全部 `transform/opacity`，并尊重 `prefers-reduced-motion`
 - 可访问性：跳转链接直达 `main`、表单错误行内提示、密码显隐按钮、modal 焦点陷阱与恢复、toast `aria-live`
-- 路由级懒加载 + `ErrorBoundary`：Markdown 解析器只在帖子/发帖页加载，某个页面崩了也只显示「区块加载失败」而不是整站白屏
+- 路由级懒加载 + `ErrorBoundary`：Markdown 解析器只在帖子/发帖页加载，某个页面崩了也只显示「区块加载失败」，顶栏与 dock 仍可用
+
+**稳定性与容错**
+
+- 请求层统一 20 秒超时；只读接口在网络抖动时自动重试一次，写操作绝不重试（不会重复发帖）
+- 5xx 返回的是 HTML 错误页时也能正常识别，不会因为 `JSON.parse` 崩掉整页
+- 401 会触发全局会话失效处理：清掉本地身份、提示重新登录，且不重复弹两条错误
+- 每个列表页都有区分「网络抖动」与「内容不存在」的错误态，可重试的给出「再试一次」按钮
+- 断网 / 恢复时底部弹出一个像素风小条，网络恢复后自动消失
+- 分页与排序翻页后回到顶部；输入框搜索做 300ms 防抖
+- 点赞、收藏先本地生效再回滚，点下去立刻有反馈；自己的帖子不能给自己点赞
+- modal 打开时锁定背景滚动，`Esc` 关闭、焦点陷阱与焦点恢复
 
 ![主题详情](docs/thread.png)
 
@@ -74,7 +85,7 @@
 | 后端 | 单个 Cloudflare Worker（`worker/index.ts`） |
 | 数据库 | Cloudflare D1（SQLite），9 张表 |
 | 静态资源 | Workers Assets，SPA fallback，`/api/*` 先走 Worker |
-| 测试 | Vitest（等级/经验规则单测） |
+| 测试 | Vitest（等级/经验规则 + 响应解析/错误分类单测，11 例） |
 | CI | GitHub Actions（类型检查 + 单测 + 构建） |
 
 前端按路由拆包：入口约 288 KB（gzip 92 KB），首页、帖子、发帖、个人页各自独立 chunk，Markdown 运行时（marked + DOMPurify，约 72 KB）只在需要渲染正文时加载。CSS 约 43 KB（gzip 9 KB），字体约 830 KB，全部走 Cloudflare 边缘缓存。

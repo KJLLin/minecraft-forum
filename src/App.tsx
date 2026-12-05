@@ -43,22 +43,25 @@ export function App() {
         <AuthProvider>
           <ErrorBoundary>
             <Layout>
-              <Suspense fallback={<RouteFallback />}>
-                <Routes>
-                  <Route path="/" element={<Home />} />
-                  <Route path="/categories" element={<CategoriesPage />} />
-                  <Route path="/c/:slug" element={<CategoryPage />} />
-                  <Route path="/t/:id" element={<ThreadPage />} />
-                  <Route path="/new" element={<NewThreadPage />} />
-                  <Route path="/login" element={<AuthPage />} />
-                  <Route path="/u/:username" element={<ProfilePage />} />
-                  <Route path="/search" element={<SearchPage />} />
-                  <Route path="/leaderboard" element={<LeaderboardPage />} />
-                  <Route path="/notifications" element={<NotificationsPage />} />
-                  <Route path="/admin" element={<AdminPage />} />
-                  <Route path="*" element={<NotFound />} />
-                </Routes>
-              </Suspense>
+              {/* Boundary lives inside the shell so a broken page keeps the header and dock usable. */}
+              <ErrorBoundary>
+                <Suspense fallback={<RouteFallback />}>
+                  <Routes>
+                    <Route path="/" element={<Home />} />
+                    <Route path="/categories" element={<CategoriesPage />} />
+                    <Route path="/c/:slug" element={<CategoryPage />} />
+                    <Route path="/t/:id" element={<ThreadPage />} />
+                    <Route path="/new" element={<NewThreadPage />} />
+                    <Route path="/login" element={<AuthPage />} />
+                    <Route path="/u/:username" element={<ProfilePage />} />
+                    <Route path="/search" element={<SearchPage />} />
+                    <Route path="/leaderboard" element={<LeaderboardPage />} />
+                    <Route path="/notifications" element={<NotificationsPage />} />
+                    <Route path="/admin" element={<AdminPage />} />
+                    <Route path="*" element={<NotFound />} />
+                  </Routes>
+                </Suspense>
+              </ErrorBoundary>
             </Layout>
           </ErrorBoundary>
         </AuthProvider>

@@ -100,6 +100,26 @@ export function Empty({ icon = "grass", title, detail, action }: { icon?: IconNa
   );
 }
 
+export function ErrorState({
+  message, detail, onRetry, backTo, icon = "flag",
+}: {
+  message: string; detail?: string; onRetry?: () => void; backTo?: string; icon?: IconName;
+}) {
+  return (
+    <div className="error-state" role="alert">
+      <PixelIcon name={icon} size={36} />
+      <p className="error-title">{message}</p>
+      {detail && <p className="error-detail">{detail}</p>}
+      {(onRetry || backTo) && (
+        <div className="error-actions">
+          {onRetry && <Btn variant="primary" size="sm" onClick={onRetry}>再试一次</Btn>}
+          {backTo && <BtnLink to={backTo} size="sm">回首页</BtnLink>}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function Skeleton({ rows = 4 }: { rows?: number }) {
   return (
     <div className="skeleton" aria-hidden="true">
@@ -121,6 +141,19 @@ interface ModalProps {
 
 export function Modal({ open, title, onClose, children, footer, width = 520 }: ModalProps) {
   const ref = useRef<HTMLDivElement>(null);
+  // Lock the page behind the dialog so a swipe on mobile cannot scroll the thread.
+  useEffect(() => {
+    if (!open) return;
+    const { body } = document;
+    const prev = body.style.overflow;
+    body.style.overflow = "hidden";
+    body.classList.add("has-modal");
+    return () => {
+      body.style.overflow = prev;
+      body.classList.remove("has-modal");
+    };
+  }, [open]);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {

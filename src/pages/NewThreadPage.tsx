@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../api";
 import { useApi } from "../lib/hooks";
-import { useAuth, useToast, errorText } from "../state";
+import { useAuth, useToast, notifyError } from "../state";
 import { PixelIcon } from "../components/PixelIcon";
 import { BlockIcon } from "../components/BlockIcon";
 import { Markdown } from "../components/Markdown";
@@ -36,12 +36,32 @@ export function NewThreadPage() {
     }
   }, []);
 
+  const [savedAt, setSavedAt] = useState(0);
+  const hasContent = title.trim().length > 0 || body.trim().length > 0;
+
   useEffect(() => {
+    if (!hasContent) return;
     const t = window.setTimeout(() => {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify({ title, body }));
+      try {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify({ title, body }));
+        setSavedAt(Date.now());
+      } catch {
+        /* storage full or blocked: publishing still works */
+      }
     }, 400);
     return () => window.clearTimeout(t);
-  }, [title, body]);
+  }, [title, body, hasContent]);
+
+  // Warn before leaving with unpublished text.
+  useEffect(() => {
+    if (!hasContent) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [hasContent]);
 
   const cats = data?.items ?? [];
   const current = useMemo(() => cats.find((c) => c.slug === category), [cats, category]);
@@ -58,11 +78,12 @@ export function NewThreadPage() {
     try {
       const res = await api.createThread(category, title.trim(), body.trim());
       localStorage.removeItem(DRAFT_KEY);
+      setSavedAt(0);
       await refresh();
       push("帖子已发布 +20 XP", "success");
       navigate(`/t/${res.id}`);
     } catch (err) {
-      push(errorText(err), "error");
+      notifyError(push, err);
     } finally {
       setBusy(false);
     }
@@ -77,7 +98,7 @@ export function NewThreadPage() {
             发帖需要一个账号。用户名就是你的皮肤，取个像样的。
           </p>
           <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
-            <BtnLink to="/login" variant="primary">登录</BtnLink>
+            <BtnLink to={`/login?next=${encodeURIComponent(`/new?category=${category}`)}`} variant="primary">登录</BtnLink>
             <BtnLink to="/login?mode=register">注册</BtnLink>
           </div>
         </Panel>
@@ -89,7 +110,9 @@ export function NewThreadPage() {
     <div className="container page-top">
       <div className="section-head" style={{ marginTop: 0 }}>
         <h1 className="section-title"><PixelIcon name="planks" size={22} />发新帖</h1>
-        <span className="section-note">发帖 +20 XP · 草稿会自动存在本地</span>
+        <span className="section-note">
+          发帖 +20 XP · {savedAt ? "草稿已存到本地" : "草稿会自动存在本地"}
+        </span>
       </div>
 
       <div className="compose-grid">

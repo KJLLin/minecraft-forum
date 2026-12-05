@@ -9,8 +9,18 @@ export default {
   async fetch(request: Request, env: Env, _ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === "/robots.txt") return site.robots(request);
-    if (url.pathname === "/feed.xml") return site.feed(request, env);
-    if (url.pathname === "/sitemap.xml") return site.sitemap(request, env);
+    if (url.pathname === "/feed.xml" || url.pathname === "/sitemap.xml") {
+      // These read D1; keep a database hiccup from turning into a raw edge error page.
+      try {
+        return url.pathname === "/feed.xml" ? await site.feed(request, env) : await site.sitemap(request, env);
+      } catch (err) {
+        console.error("feed/sitemap error", err);
+        return new Response("暂时无法生成，请稍后再试\n", {
+          status: 503,
+          headers: { "content-type": "text/plain; charset=utf-8", "retry-after": "60" },
+        });
+      }
+    }
     if (!url.pathname.startsWith("/api/")) {
       return env.ASSETS.fetch(request);
     }
@@ -40,7 +50,14 @@ async function route(req: Request, env: Env, user: SessionUser | null, url: URL)
   const method = req.method;
 
   if (path === "/api/health" && method === "GET") {
-    return json({ ok: true, service: "craftforum", time: new Date().toISOString() });
+    // A shallow ping is enough for uptime checks, but it should notice a dead DB.
+    let db = true;
+    try {
+      await env.DB.prepare("SELECT 1").first();
+    } catch {
+      db = false;
+    }
+    return json({ ok: db, service: "craftforum", db, time: new Date().toISOString() }, db ? 200 : 503);
   }
 
   if (path === "/api/auth/register" && method === "POST") return users.register(req, env);

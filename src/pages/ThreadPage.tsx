@@ -1,13 +1,13 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { api } from "../api";
 import { useApi, usePageTitle } from "../lib/hooks";
-import { useAuth, useToast, errorText } from "../state";
+import { useAuth, useToast, notifyError } from "../state";
 import { Avatar } from "../components/Avatar";
 import { PixelIcon } from "../components/PixelIcon";
 import { BlockIcon } from "../components/BlockIcon";
 import { Markdown } from "../components/Markdown";
-import { Btn, BtnLink, Confirm, Empty, LevelBar, Modal, Pagination, Panel, Skeleton, Tag } from "../components/Bits";
+import { Btn, BtnLink, Confirm, Empty, ErrorState, LevelBar, Modal, Pagination, Panel, Skeleton, Tag } from "../components/Bits";
 import { timeAgo, formatDate, roleName } from "../lib/format";
 
 export function ThreadPage() {
@@ -16,12 +16,16 @@ export function ThreadPage() {
   const [params, setParams] = useSearchParams();
   const page = Math.max(1, Number(params.get("page") ?? 1));
   const [tick, setTick] = useState(0);
-  const { data, loading, error, setData } = useApi(() => api.thread(threadId, page), [threadId, page, tick]);
+  const { data, loading, error, retriable, retry, setData } = useApi(
+    () => api.thread(threadId, page),
+    [threadId, page, tick],
+  );
 
   const { user, refresh } = useAuth();
   const { push } = useToast();
   const [reply, setReply] = useState("");
   const [quote, setQuote] = useState<{ id: number; author: string; body: string } | null>(null);
+  const [draftSaved, setDraftSaved] = useState(false);
   const [sending, setSending] = useState(false);
   const [editing, setEditing] = useState<
     | { kind: "thread"; title: string; body: string }
@@ -36,6 +40,31 @@ export function ThreadPage() {
   const [reportReason, setReportReason] = useState("");
   const editorRef = useRef<HTMLTextAreaElement>(null);
 
+  // A long reply should survive a reload or a stray tap on the back button.
+  const draftKey = `craft:draft:reply:${threadId}`;
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(draftKey);
+      if (saved) setReply(saved);
+    } catch {
+      /* storage may be blocked; replies still work without drafts */
+    }
+  }, [draftKey]);
+
+  useEffect(() => {
+    if (reply.length < 2) return;
+    const t = window.setTimeout(() => {
+      try {
+        localStorage.setItem(draftKey, reply);
+        setDraftSaved(true);
+        window.setTimeout(() => setDraftSaved(false), 1400);
+      } catch {
+        /* ignore quota errors */
+      }
+    }, 500);
+    return () => window.clearTimeout(t);
+  }, [reply, draftKey]);
+
   const isOwner = !!user && data?.author.id === user.id;
   const canMod = !!data?.canModerate;
 
@@ -47,23 +76,35 @@ export function ThreadPage() {
     window.setTimeout(() => editorRef.current?.focus(), 300);
   };
 
+  /** Write the like state straight into the cache; the request reconciles later. */
+  const writeLike = (type: "thread" | "post", targetId: number, liked: boolean, count?: number) => {
+    setData((prev) => {
+      if (!prev) return prev;
+      if (type === "thread") return { ...prev, liked, likeCount: count ?? prev.likeCount };
+      return {
+        ...prev,
+        posts: prev.posts.map((p) => (p.id === targetId ? { ...p, liked, likeCount: count ?? p.likeCount } : p)),
+      };
+    });
+  };
+
   const like = async (type: "thread" | "post", targetId: number) => {
     if (!user) {
       push("先登录才能点赞", "info");
       return;
     }
+    if (!data) return;
+    const post = type === "post" ? data.posts.find((p) => p.id === targetId) : undefined;
+    const wasLiked = type === "thread" ? !!data.liked : !!post?.liked;
+    const wasCount = type === "thread" ? data.likeCount ?? 0 : post?.likeCount ?? 0;
+    // Flip immediately so the tap feels instant, then roll back if the server disagrees.
+    writeLike(type, targetId, !wasLiked, Math.max(0, wasCount + (wasLiked ? -1 : 1)));
     try {
       const res = await api.like(type, targetId);
-      setData((prev) => {
-        if (!prev) return prev;
-        if (type === "thread") return { ...prev, liked: res.liked, likeCount: res.count };
-        return {
-          ...prev,
-          posts: prev.posts.map((p) => (p.id === targetId ? { ...p, liked: res.liked, likeCount: res.count } : p)),
-        };
-      });
+      writeLike(type, targetId, res.liked, res.count);
     } catch (err) {
-      push(errorText(err), "error");
+      writeLike(type, targetId, wasLiked, wasCount);
+      notifyError(push, err);
     }
   };
 
@@ -72,12 +113,15 @@ export function ThreadPage() {
       push("先登录才能收藏", "info");
       return;
     }
+    const was = !!data.bookmarked;
+    setData((prev) => (prev ? { ...prev, bookmarked: !was } : prev));
     try {
       const res = await api.toggleBookmark(data.id);
       setData((prev) => (prev ? { ...prev, bookmarked: res.bookmarked } : prev));
       push(res.bookmarked ? "已放进收藏夹" : "已从收藏夹移除", "info");
     } catch (err) {
-      push(errorText(err), "error");
+      setData((prev) => (prev ? { ...prev, bookmarked: was } : prev));
+      notifyError(push, err);
     }
   };
 
@@ -92,6 +136,11 @@ export function ThreadPage() {
       await api.reply(data.id, reply.trim(), quote?.id);
       setReply("");
       setQuote(null);
+      try {
+        localStorage.removeItem(draftKey);
+      } catch {
+        /* ignore */
+      }
       const nextPage = Math.ceil((data.postCount + 1) / 12);
       if (nextPage !== (data.page ?? 1)) {
         const p = new URLSearchParams(params);
@@ -103,7 +152,7 @@ export function ThreadPage() {
       push("回复已发布 +8 XP", "success");
       void refresh();
     } catch (err) {
-      push(errorText(err), "error");
+      notifyError(push, err);
     } finally {
       setSending(false);
     }
@@ -124,7 +173,7 @@ export function ThreadPage() {
       setEditing(null);
       setTick((t) => t + 1);
     } catch (err) {
-      push(errorText(err), "error");
+      notifyError(push, err);
     } finally {
       setEditBusy(false);
     }
@@ -145,7 +194,7 @@ export function ThreadPage() {
       setDeleting(null);
       setTick((t) => t + 1);
     } catch (err) {
-      push(errorText(err), "error");
+      notifyError(push, err);
     } finally {
       setDeleteBusy(false);
     }
@@ -158,7 +207,7 @@ export function ThreadPage() {
       push(patch.pinned !== undefined ? (patch.pinned ? "已置顶" : "已取消置顶") : patch.locked ? "已锁定" : "已解锁", "info");
       setTick((t) => t + 1);
     } catch (err) {
-      push(errorText(err), "error");
+      notifyError(push, err);
     }
   };
 
@@ -174,7 +223,7 @@ export function ThreadPage() {
       setReporting(null);
       setReportReason("");
     } catch (err) {
-      push(errorText(err), "error");
+      notifyError(push, err);
     }
   };
 
@@ -218,14 +267,15 @@ export function ThreadPage() {
     );
   }
 
-  if (error || !data) {
+  if (!data) {
     return (
       <div className="container page-top">
-        <Empty
+        <ErrorState
           icon="book"
-          title={error ?? "帖子不存在"}
-          detail="可能被作者删掉了，或者链接写错了。"
-          action={<BtnLink to="/" variant="primary" size="sm">回首页</BtnLink>}
+          message={error ?? "帖子不存在"}
+          detail={retriable ? "网络好像抖了一下，再试一次通常就好了。" : "可能被作者删掉了，或者链接写错了。"}
+          onRetry={retriable ? retry : undefined}
+          backTo="/"
         />
       </div>
     );
@@ -276,7 +326,13 @@ export function ThreadPage() {
         </div>
 
         <div className="op-actions">
-          <button className={`like-btn ${data.liked ? "is-on" : ""}`} onClick={() => like("thread", data.id)} aria-pressed={data.liked}>
+          <button
+            className={`like-btn ${data.liked ? "is-on" : ""}`}
+            onClick={() => like("thread", data.id)}
+            aria-pressed={!!data.liked}
+            disabled={isOwner}
+            title={isOwner ? "不能给自己点赞" : data.liked ? "取消点赞" : "点赞"}
+          >
             <PixelIcon name="heart" size={14} />
             {data.likeCount}
           </button>
@@ -366,7 +422,13 @@ export function ThreadPage() {
               <p className="post-sign">{post.author.signature}</p>
             ) : null}
             <div className="post-foot">
-              <button className={`like-btn ${post.liked ? "is-on" : ""}`} onClick={() => like("post", post.id)} aria-pressed={post.liked}>
+              <button
+                className={`like-btn ${post.liked ? "is-on" : ""}`}
+                onClick={() => like("post", post.id)}
+                aria-pressed={!!post.liked}
+                disabled={!!user && post.author.id === user.id}
+                title={user && post.author.id === user.id ? "不能给自己点赞" : post.liked ? "取消点赞" : "点赞"}
+              >
                 <PixelIcon name="heart" size={13} />
                 {post.likeCount}
               </button>
@@ -398,6 +460,7 @@ export function ThreadPage() {
         const next = new URLSearchParams(params);
         next.set("page", String(p));
         setParams(next);
+        window.scrollTo({ top: 0, behavior: "smooth" });
       }} />
 
       {user ? (
@@ -427,14 +490,37 @@ export function ThreadPage() {
             className="editor"
             value={reply}
             onChange={(e) => setReply(e.target.value)}
-            placeholder={data.locked ? "帖子已锁定" : "说点有用的…… 支持 **粗体**、`代码` 和 > 引用"}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+                e.preventDefault();
+                if (!sending && !data.locked && reply.trim().length >= 2) void submitReply();
+              }
+            }}
+            placeholder={data.locked ? "帖子已锁定" : "说点有用的…… 支持 **粗体**、`代码` 和 > 引用（Ctrl/⌘ + Enter 发送）"}
             disabled={data.locked}
             maxLength={8000}
           />
           <div className="editor-bar">
-            <span className="editor-count">{reply.length} / 8000</span>
+            <span className="editor-count">
+              {draftSaved ? "草稿已存到本地 · " : ""}
+              {reply.length} / 8000
+            </span>
             <div style={{ display: "flex", gap: 8 }}>
-              <Btn variant="stone" size="sm" onClick={() => { setReply(""); setQuote(null); }}>清空</Btn>
+              <Btn
+                variant="stone"
+                size="sm"
+                onClick={() => {
+                  setReply("");
+                  setQuote(null);
+                  try {
+                    localStorage.removeItem(draftKey);
+                  } catch {
+                    /* ignore */
+                  }
+                }}
+              >
+                清空
+              </Btn>
               <Btn variant="primary" size="sm" onClick={submitReply} loading={sending} disabled={data.locked || reply.trim().length < 2}>
                 发布回复
               </Btn>
@@ -447,7 +533,7 @@ export function ThreadPage() {
             icon="user"
             title="登录后就能回复"
             detail="用同一个用户名，走到哪都是你的皮肤。"
-            action={<BtnLink to="/login" variant="primary" size="sm">去登录</BtnLink>}
+            action={<BtnLink to={`/login?next=${encodeURIComponent(`/t/${threadId}`)}`} variant="primary" size="sm">去登录</BtnLink>}
           />
         </Panel>
       )}

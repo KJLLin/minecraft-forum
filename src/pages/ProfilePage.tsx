@@ -2,16 +2,16 @@ import { Link, useParams } from "react-router-dom";
 import { useState } from "react";
 import { api } from "../api";
 import { useApi, usePageTitle } from "../lib/hooks";
-import { useAuth, useToast, errorText } from "../state";
+import { useAuth, useToast, notifyError } from "../state";
 import { Avatar } from "../components/Avatar";
 import { PixelIcon } from "../components/PixelIcon";
 import { BlockIcon } from "../components/BlockIcon";
-import { Btn, BtnLink, LevelBar, Modal, Panel, Skeleton, Tag } from "../components/Bits";
+import { Btn, BtnLink, ErrorState, LevelBar, Modal, Panel, Skeleton, Tag } from "../components/Bits";
 import { timeAgo, shortDate, num } from "../lib/format";
 
 export function ProfilePage() {
   const { username = "" } = useParams();
-  const { data, loading, error } = useApi(() => api.profile(username), [username]);
+  const { data, loading, error, retriable, retry } = useApi(() => api.profile(username), [username]);
   usePageTitle(data?.user.username);
   const { user, refresh } = useAuth();
   const { push } = useToast();
@@ -34,7 +34,7 @@ export function ProfilePage() {
       setCurPw("");
       setNextPw("");
     } catch (err) {
-      push(errorText(err), "error");
+      notifyError(push, err);
     } finally {
       setPwBusy(false);
     }
@@ -43,14 +43,16 @@ export function ProfilePage() {
   if (loading) {
     return <div className="container page-top"><Skeleton rows={3} /></div>;
   }
-  if (error || !data) {
+  if (!data) {
     return (
       <div className="container page-top">
-        <Panel style={{ padding: 24 }}>
-          <p className="section-title">找不到这位玩家</p>
-          <p style={{ marginTop: 8, color: "var(--ink-dim)" }}>{error ?? "用户名可能写错了。"}</p>
-          <BtnLink to="/leaderboard" variant="primary" size="sm" className="mt">去看排行榜</BtnLink>
-        </Panel>
+        <ErrorState
+          icon="user"
+          message={error ?? "找不到这位玩家"}
+          detail={retriable ? "网络波动了，重试一下。" : "用户名可能拼错了，也可能这个号已经注销。"}
+          onRetry={retriable ? retry : undefined}
+          backTo="/leaderboard"
+        />
       </div>
     );
   }
@@ -70,7 +72,7 @@ export function ProfilePage() {
       setEditing(false);
       window.location.reload();
     } catch (err) {
-      push(errorText(err), "error");
+      notifyError(push, err);
     } finally {
       setBusy(false);
     }
@@ -84,7 +86,7 @@ export function ProfilePage() {
       await refresh();
       window.location.reload();
     } catch (err) {
-      push(errorText(err), "error");
+      notifyError(push, err);
     } finally {
       setChecking(false);
     }
