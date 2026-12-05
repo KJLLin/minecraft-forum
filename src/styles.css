@@ -2298,3 +2298,11 @@ fieldset { border: 0; padding: 0; margin: 0; }
   }
   .xpbar-fill { transition-duration: 1ms; }
 }
+
+@media (max-width: 600px) {
+  .cat-pick { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .cat-option { padding: 9px 8px; gap: 7px; align-items: flex-start; }
+  .cat-option .cat-tag { display: none !important; }
+  .cat-name { font-size: 13px; }
+  .compose-grid > :first-child { order: 0; }
+}
