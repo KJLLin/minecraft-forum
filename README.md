@@ -5,6 +5,8 @@
 整套东西跑在 **Cloudflare Workers + D1 + Workers Assets** 上，免费额度足够一个小社区起步：不需要服务器、不需要对象存储、不需要第三方数据库。
 
 > 非 Mojang 官方产品，与 Mojang / Microsoft 无关。所有贴图与图标均为本项目用脚本手绘生成，未使用游戏原始素材。
+>
+> 页边处理（草方块顶边、基岩页脚、石质 GUI 面板）借鉴了 [Astro Minecraft Theme](https://minecraft-theme.netlify.app) 的版式思路，贴图与实现均为本项目自己的。
 
 ![首页 · 夜间](docs/home-night.png)
 

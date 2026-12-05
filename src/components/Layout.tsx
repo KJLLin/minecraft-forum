@@ -41,6 +41,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <ScrollToTop />
       <a href="#main" className="skip-link">跳到主要内容</a>
       <header className="site-header">
+        <div className="grass-edge" aria-hidden="true" />
         <div className="topbar container">
           <Link to="/" className="brand" aria-label="方块论坛首页">
             <span className="brand-cube" aria-hidden="true">
@@ -127,6 +128,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <main className="page" id="main" tabIndex={-1}>{children}</main>
 
       <footer className="site-footer">
+        <div className="bedrock-edge" aria-hidden="true" />
         <div className="container footer-grid">
           <div className="footer-brand">
             <PixelIcon name="grass" size={22} />
