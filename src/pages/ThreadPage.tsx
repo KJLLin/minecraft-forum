@@ -333,7 +333,7 @@ export function ThreadPage() {
             disabled={isOwner}
             title={isOwner ? "不能给自己点赞" : data.liked ? "取消点赞" : "点赞"}
           >
-            <PixelIcon name="heart" size={14} />
+            <PixelIcon name={data.liked ? "heart" : "heart-empty"} size={14} />
             {data.likeCount}
           </button>
           <button
@@ -341,7 +341,7 @@ export function ThreadPage() {
             onClick={bookmark}
             aria-pressed={!!data.bookmarked}
           >
-            <PixelIcon name="book" size={13} />
+            <PixelIcon name={data.bookmarked ? "book-done" : "book"} size={13} />
             {data.bookmarked ? "已收藏" : "收藏"}
           </button>
           <button className="btn btn-ghost btn-sm" onClick={share}>

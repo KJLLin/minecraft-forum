@@ -57,7 +57,7 @@ export function AuthPage() {
           </p>
           <div className="auth-points">
             <p className="auth-point"><PixelIcon name="diamond" size={16} />发帖、回复、被点赞都能涨经验</p>
-            <p className="auth-point"><PixelIcon name="compass" size={16} />八个版块，从红石电路聊到今晚吃什么</p>
+            <p className="auth-point"><PixelIcon name="shelves" size={16} />八个版块，从红石电路聊到今晚吃什么</p>
             <p className="auth-point"><PixelIcon name="shield" size={16} />数据存在你自己的 D1 里，随时能搬走</p>
           </div>
         </div>

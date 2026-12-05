@@ -224,6 +224,12 @@ svg {
   image-rendering: pixelated;
   flex: none;
 }
+/* 原版贴图图标：不拉伸变形，和文字基线对齐。 */
+img.pixel-icon {
+  display: inline-block;
+  object-fit: contain;
+  vertical-align: -0.18em;
+}
 
 .avatar {
   image-rendering: pixelated;
@@ -1485,6 +1491,10 @@ input, textarea, select {
   color: #ffd9d3;
   background: #4a1a14;
   border-color: #2a0c08;
+}
+/* 空心心的原版贴图本身很暗，在深色面板上提亮成浅灰描边。 */
+.like-btn:not(.is-on) img.pixel-icon {
+  filter: brightness(2.6) saturate(0.15);
 }
 .like-btn:active { transform: translateY(1px); }
 @media (hover: hover) and (pointer: fine) {

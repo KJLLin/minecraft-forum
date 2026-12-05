@@ -165,7 +165,7 @@ export function CategoriesPage() {
   return (
     <div className="container page-top">
       <div className="section-head" style={{ marginTop: 0 }}>
-        <h1 className="section-title"><PixelIcon name="compass" size={24} />全部版块</h1>
+        <h1 className="section-title"><PixelIcon name="shelves" size={24} />全部版块</h1>
         <span className="section-note">八个据点，随便逛</span>
       </div>
       {error && !data && (
@@ -173,7 +173,7 @@ export function CategoriesPage() {
           message={error}
           detail={retriable ? "版块列表没拿到，重试一下。" : "版块列表暂时不可用。"}
           onRetry={retriable ? retry : undefined}
-          icon="compass"
+          icon="shelves"
         />
       )}
       <Panel className="server-list">
@@ -197,8 +197,9 @@ export function CategoriesPage() {
 }
 
 export function NotificationsPage() {
-  const { data, setData, loading, error, retriable, retry } = useApi(() => api.notifications(), []);
-  const { setUnread } = useAuth();
+  const { user, setUnread } = useAuth();
+  // 未登录时不要发请求：否则 401 会同时冒出「请先登录」和「没有新消息」两块提示。
+  const { data, setData, loading, error, retriable, retry } = useApi(() => api.notifications(), [], { enabled: !!user });
   const { push } = useToast();
   const [read, setRead] = useState(false);
 
@@ -230,6 +231,16 @@ export function NotificationsPage() {
           icon="bell"
         />
       )}
+      {!user ? (
+        <Panel className="rail-panel">
+          <Empty
+            icon="bell"
+            title="登录后才能看通知"
+            detail="被回复、被点赞、被 @ 的时候，这里会亮起来。"
+            action={<Link to={`/login?next=${encodeURIComponent("/notifications")}`} className="btn btn-primary btn-sm">去登录</Link>}
+          />
+        </Panel>
+      ) : (
       <Panel className="rail-panel">
         {loading && <Skeleton rows={5} />}
         {(data?.items ?? []).length === 0 && !loading && (
@@ -248,6 +259,7 @@ export function NotificationsPage() {
           </Link>
         ))}
       </Panel>
+      )}
     </div>
   );
 }
@@ -256,8 +268,8 @@ export function NotFound() {
   return (
     <div className="container page-top">
       <Empty
-        icon="chest"
-        title="这里是一个空箱子"
+        icon="frame"
+        title="这里只有一个空物品框"
         detail="页面可能被搬走了，或者链接拼错了。"
         action={<Link to="/" className="btn btn-primary btn-sm">回主城</Link>}
       />

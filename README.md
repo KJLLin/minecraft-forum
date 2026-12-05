@@ -53,6 +53,7 @@
 - 原版九宫格控件：面板 / 按钮 / 物品槽 / 输入框 / 滚动条直接用 Minecraft 的 3×3–7×7 小贴图 `border-image` 拉伸（`43% 43% fill`、`33.5% 33.5%`、`10% 3%`），1px 黑描边 + 左上高光 + 右下投影，任意尺寸都是硬边；夜间主题用 `tools/recolor-ui.py` 把同一套像素按亮度重映射成深色
 - 物品栏式导航：8 个版块 + 发帖按钮，各自是一格带高光的物品槽
 - 八个版块各配一枚等轴测方块图标（草方块、金块、红砖、红石块、工作台、青金石、书架、羊毛），由 `tools/gen-block-icons.py` 从 16×16 程序化贴图预渲染，悬停显示 Minecraft 式物品提示
+- 界面图标全部换成 Minecraft 原版物品 / GUI 贴图：对话气泡、实心/空心心、书与成书、罗盘、合成台锤、铃铛、望远镜、时钟日夜盘、末影之眼、屏障、书架……不再手绘像素网格
 - 版块列表做成 Minecraft 服务器列表：图标、MOTD、主题/回复数
 - 夜间 / 白天双主题，localStorage 持久化，同步 `theme-color`
 - 像素字体：中文用 Fusion Pixel 12px，拉丁与代码用 Monocraft
@@ -180,7 +181,7 @@ npx wrangler d1 execute DB --remote --command "DELETE FROM users WHERE username 
 - **经验值 / 等级 / 称号**：`shared/game.ts`，前后端共用，改完两侧自动一致。
 - **主题色与贴图**：`src/styles.css` 顶部 `:root` 与 `:root[data-theme="day"]`；方块贴图在 `public/textures/`，可用 `python3 tools/gen-textures.py` 重新生成。
 - **GUI 贴图**：`public/ui/mc/`，切片值写在 `src/styles.css` 的 `--ui-*` 变量附近；夜间变体由 `python3 tools/recolor-ui.py` 生成（改 `GAIN` / `OFFSET` 即可整体调深浅）。
-- **像素图标**：`src/components/PixelIcon.tsx`，每个图标是 12×12 字符网格。
+- **界面图标**：`public/icons/mc/` 里的原版物品贴图，映射表在 `src/components/PixelIcon.tsx` 的 `TEXTURES`；只有加号、汉堡菜单这两个纯字形仍是 12×12 矢量网格（要跟随主题黑白）。
 - **密码迭代次数**：`worker/auth.ts` 的 `ITERATIONS`。
 
 ## 安全与免费额度
@@ -209,6 +210,7 @@ public/textures/             程序化生成的 16×16 方块贴图（29 张，�
 public/textures/mc/          原版 16×16 方块贴图（图标与背景取色用）
 public/ui/mc/                原版 GUI 贴图（面板 / 按钮 / 槽位 / 滚动条，含夜间重映射版）
 public/blocks/               预渲染的 64×64 等轴测方块物品图标
+public/icons/mc/             界面图标用的 16×16 原版物品贴图（来源见目录内 SOURCE.md）
 public/fonts/                Fusion Pixel + Monocraft（OFL 1.1）
 tools/                       贴图 / 图标 / GUI 边框 / 种子数据生成脚本
 docs/                        截图

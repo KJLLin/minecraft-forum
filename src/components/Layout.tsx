@@ -13,8 +13,8 @@ const NAV = [
   { to: "/c/general", label: "综合", icon: "chat" },
   { to: "/c/builds", label: "建筑", icon: "planks" },
   { to: "/c/redstone", label: "红石", icon: "torch" },
-  { to: "/c/mods", label: "模组", icon: "chest" },
-  { to: "/c/servers", label: "服务器", icon: "compass" },
+  { to: "/c/mods", label: "模组", icon: "frame" },
+  { to: "/c/servers", label: "服务器", icon: "shelves" },
   { to: "/c/help", label: "求助", icon: "book" },
   { to: "/leaderboard", label: "排行", icon: "crown" },
 ] as const;
@@ -101,7 +101,7 @@ export function Layout({ children }: { children: ReactNode }) {
               }}
               role="search"
             >
-              <PixelIcon name="search" size={16} />
+              <PixelIcon name="search" size={18} />
               <input
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
@@ -206,7 +206,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <nav className="dock" aria-label="快捷导航">
         {[
           { to: "/", label: "首页", icon: "grass" },
-          { to: "/categories", label: "版块", icon: "compass" },
+          { to: "/categories", label: "版块", icon: "shelves" },
           { to: "/new", label: "发帖", icon: "plus" },
           { to: "/leaderboard", label: "排行", icon: "crown" },
           { to: user ? `/u/${user.username}` : "/login", label: "我的", icon: "user" },
