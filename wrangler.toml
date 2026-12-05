@@ -15,8 +15,13 @@ run_worker_first = ["/api/*", "/feed.xml", "/sitemap.xml", "/robots.txt"]
 [[d1_databases]]
 binding = "DB"
 database_name = "craftforum"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "2150d1ea-252b-44d5-8dcb-c60bc2a79e5e"
 migrations_dir = "migrations"
+
+# 自定义域名：部署时自动创建 DNS 记录与证书
+routes = [
+  { pattern = "mc.kjllin.dpdns.org", custom_domain = true }
+]
 
 [observability]
 enabled = true

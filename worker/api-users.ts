@@ -54,11 +54,13 @@ export async function register(req: Request, env: Env) {
   const salt = newSalt();
   const hash = await hashPassword(password, salt);
   const now = nowIso();
+  // 第一个注册的账号自动成为管理员，避免新部署的站点无人可管理
+  const first = !(await env.DB.prepare("SELECT id FROM users LIMIT 1").first());
   const inserted = await env.DB.prepare(
-    `INSERT INTO users (username, username_lower, email, password_hash, salt, created_at, last_seen_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO users (username, username_lower, email, password_hash, salt, role, created_at, last_seen_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
   )
-    .bind(username, username.toLowerCase(), email, hash, salt, now, now)
+    .bind(username, username.toLowerCase(), email, hash, salt, first ? "admin" : "user", now, now)
     .run();
   const id = Number(inserted.meta.last_row_id);
   const row = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(id).first<Row>();

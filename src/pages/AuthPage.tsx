@@ -94,6 +94,7 @@ export function AuthPage() {
                 autoCorrect="off"
                 spellCheck={false}
                 maxLength={16}
+                autoComplete="username"
                 placeholder="3-16 位字母、数字或下划线"
                 required
               />

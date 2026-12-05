@@ -6,7 +6,7 @@ import { useAuth, useToast, notifyError } from "../state";
 import { PixelIcon } from "../components/PixelIcon";
 import { BlockIcon } from "../components/BlockIcon";
 import { Avatar } from "../components/Avatar";
-import { Btn, BtnLink, ErrorState, LevelBar, Panel, Skeleton, Tag } from "../components/Bits";
+import { Btn, BtnLink, Empty, ErrorState, LevelBar, Panel, Skeleton, Tag } from "../components/Bits";
 import { timeAgo, num } from "../lib/format";
 
 function HeroLand() {
@@ -228,6 +228,14 @@ export function Home() {
                       </span>
                     </Link>
                   ))}
+                {!loading && (data?.latest ?? []).length === 0 && (
+                  <Empty
+                    icon="grass"
+                    title="服务器刚开门，还没有人发帖"
+                    detail="第一块石头由你来放，发帖还能拿 20 点经验。"
+                    action={<BtnLink to="/new" variant="primary" size="sm">发第一帖</BtnLink>}
+                  />
+                )}
               </Panel>
             </section>
 
@@ -277,6 +285,9 @@ export function Home() {
                   <span className="player-xp">{num(p.xp)} XP</span>
                 </Link>
               ))}
+              {!loading && (data?.players ?? []).length === 0 && (
+                <p className="empty-note">还没有人上榜，签个到就领先了。</p>
+              )}
             </Panel>
 
             <Panel className="stats-box">

@@ -127,6 +127,7 @@ export function ProfilePage() {
                 {u.checkedInToday ? "今日已签到" : "每日签到"}
               </Btn>
               <BtnLink to="/new" size="sm">发新帖</BtnLink>
+              {u.role !== "user" && <BtnLink to="/admin" size="sm" variant="stone">管理台</BtnLink>}
               <Btn size="sm" variant="ghost" onClick={() => setPwOpen(true)}>修改密码</Btn>
             </div>
           )}

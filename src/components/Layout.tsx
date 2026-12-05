@@ -115,6 +115,12 @@ export function Layout({ children }: { children: ReactNode }) {
               <PixelIcon name="search" size={20} />
             </Link>
 
+            {user && user.role !== "user" && (
+              <Link to="/admin" className="icon-btn" aria-label="管理台" data-tip="管理台">
+                <PixelIcon name="shield" size={20} />
+              </Link>
+            )}
+
             {user && (
               <Link to="/notifications" className="icon-btn icon-btn-bell" aria-label={`通知${unread ? `，${unread} 条未读` : ""}`} data-tip="通知">
                 <PixelIcon name="bell" size={20} />
