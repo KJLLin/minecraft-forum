@@ -398,7 +398,7 @@ export function ThreadPage() {
             <Link to={`/u/${post.author.username}`}>
               <Avatar name={post.author.username} size={40} />
             </Link>
-            <span className="post-floor">#{floorStart + i + 2}</span>
+            <span className="post-floor">{floorStart + i + 2} 楼</span>
           </div>
           <div className="post-main">
             <div className="post-head">

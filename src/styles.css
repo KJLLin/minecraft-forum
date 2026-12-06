@@ -1544,10 +1544,9 @@ input, textarea, select {
   gap: 6px;
 }
 .post-floor {
+  font-family: var(--font-pixel);
   font-size: 11px;
   color: var(--ink-faint);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0;
 }
 .post-main { min-width: 0; }
 .post-head {
@@ -2034,17 +2033,16 @@ fieldset { border: 0; padding: 0; margin: 0; }
   gap: 18px;
   flex-wrap: wrap;
   margin-top: 12px;
-  font-family: var(--font-body);
-  font-variant-numeric: tabular-nums;
-  font-size: 13px;
+  font-family: var(--font-pixel);
+  font-size: 12px;
   color: var(--ink-faint);
 }
 .profile-stats b {
   display: inline;
-  font-size: 15px;
+  font-size: 17px;
   margin-right: 4px;
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.3;
 }
 .profile-grid {
@@ -2659,35 +2657,36 @@ fieldset { border: 0; padding: 0; margin: 0; }
 
 /* ------------------------------------------------------------------- meta */
 
-/* 注意：这段必须放在文件末尾，否则会被后面同名组件的 font-family 覆盖。 */
-
-/* Fusion Pixel 的「0」带斜杠，12–13px 下会糊成一个符号（点赞 0 看起来像 Ø）。
-   计数、时间戳这类元信息统一走正文字体 + 等宽数字，字形清楚，也不会跳动。 */
+/* 像素字体按像素网格画：必须关掉灰度抗锯齿，否则 1px 的斜杠零会被抹平成一个 ø。
+   关掉之后斜杠是一道实线，1x 屏上也清楚——斜杠零保留，这就是这个站的字体性格。 */
 .thread-stats,
 .hot-like,
 .player-xp,
+.rank-xp,
 .server-meta,
 .op-sub,
 .post-time,
+.post-floor,
 .hero-stats,
 .stats-row,
+.profile-stats,
 .editor-count,
 .rank-sub,
-.rank-xp,
-.reply-hint {
-  font-family: var(--font-body);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0;
+.reply-hint,
+.section-hint,
+.footer-bottom,
+.player-meta,
+.notif-time,
+.crumbs {
+  -webkit-font-smoothing: none;
 }
 
 /* 白天主题：分类色、金色数字在浅灰面板上偏亮，压暗以保住 4.5:1 */
 :root[data-theme="day"] .thread-sub .cat,
 :root[data-theme="day"] .cat-accent.cat,
-:root[data-theme="day"] .rank-xp,
 :root[data-theme="day"] .tag {
   filter: saturate(1.05) brightness(0.72);
 }
 :root[data-theme="day"] .rank-xp {
   color: var(--gold-2);
-  filter: none;
 }
