@@ -475,14 +475,32 @@ export async function search(req: Request, env: Env, user: SessionUser | null) {
 }
 
 export async function getCategories(_req: Request, env: Env) {
-  const { results } = await env.DB.prepare(
-    `SELECT c.id, c.slug, c.name, c.tagline, c.icon, c.accent, c.post_role, c.sort_order,
-      (SELECT COUNT(*) FROM threads t WHERE t.category_id = c.id AND t.deleted = 0) AS thread_count,
-      (SELECT COUNT(*) FROM posts p JOIN threads t ON t.id = p.thread_id
-        WHERE t.category_id = c.id AND p.deleted = 0) AS post_count
-     FROM categories c ORDER BY c.sort_order`,
-  ).all<Row>();
-  return json({ items: results.map((r) => ({ ...categoryOf(r), postRole: r.post_role })) });
+  const [categories, lastThreads] = await Promise.all([
+    env.DB.prepare(
+      `SELECT c.id, c.slug, c.name, c.tagline, c.icon, c.accent, c.post_role, c.sort_order,
+        (SELECT COUNT(*) FROM threads t WHERE t.category_id = c.id AND t.deleted = 0) AS thread_count,
+        (SELECT COUNT(*) FROM posts p JOIN threads t ON t.id = p.thread_id
+          WHERE t.category_id = c.id AND p.deleted = 0) AS post_count
+       FROM categories c ORDER BY c.sort_order`,
+    ).all<Row>(),
+    // 每个版块最近活跃的一帖：列表右侧不留大片空白，也方便判断该去哪个版块
+    env.DB.prepare(
+      `SELECT * FROM (
+         SELECT ${THREAD_COLUMNS}, ROW_NUMBER() OVER (PARTITION BY t.category_id ORDER BY t.last_activity_at DESC) rn
+         FROM threads t JOIN categories c ON c.id = t.category_id JOIN users u ON u.id = t.author_id
+         WHERE t.deleted = 0
+       ) x WHERE x.rn = 1`,
+    ).all<Row>(),
+  ]);
+  const lastByCategory = new Map<number, Row>();
+  for (const row of lastThreads.results) lastByCategory.set(Number(row.category_id), row);
+
+  return json({
+    items: categories.results.map((r) => ({
+      ...categoryOf(r, lastByCategory.has(Number(r.id)) ? threadOf(lastByCategory.get(Number(r.id))!) : null),
+      postRole: r.post_role,
+    })),
+  });
 }
 
 export async function toggleBookmark(req: Request, env: Env, user: SessionUser | null, threadId: number) {

@@ -94,7 +94,7 @@ export function postOf(row: Row, liked = false, viewerId?: number, threadAuthorI
 }
 
 export const THREAD_COLUMNS = `
-  t.id, t.title, substr(t.body, 1, 180) AS excerpt, t.created_at, t.last_activity_at,
+  t.id, t.category_id, t.title, substr(t.body, 1, 180) AS excerpt, t.created_at, t.last_activity_at,
   t.reply_count, t.like_count, t.views, t.pinned, t.locked,
   c.slug AS cat_slug, c.name AS cat_name, c.icon AS cat_icon, c.accent AS cat_accent,
   u.id AS author_id, u.username AS author_name, u.role AS author_role, u.xp AS author_xp,

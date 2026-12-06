@@ -151,7 +151,7 @@ export function LeaderboardPage() {
               <span className="rank-sub">Lv.{p.level} · {p.rank} · {p.threadCount} 主题 / {p.postCount} 回复</span>
             </span>
             <span className="rank-bar"><i style={{ width: `${Math.min(100, Math.max(0, p.levelPercent ?? 0))}%` }} /></span>
-            <span className="rank-xp">{p.xp} XP</span>
+            <span className="rank-xp">{p.xp.toLocaleString("en-US")} XP</span>
           </Link>
         ))}
       </Panel>
@@ -184,10 +184,17 @@ export function CategoriesPage() {
             <span className="server-main">
               <span className="server-title">{c.name}</span>
               <span className="server-tagline">{c.tagline}</span>
+              {c.lastThread && (
+                <span className="server-last">
+                  <span>最新：</span>
+                  {c.lastThread.title}
+                </span>
+              )}
             </span>
             <span className="server-meta">
-              <span><b>{c.threadCount}</b>主题</span>
-              <span>{c.postCount}回复</span>
+              <span><b>{c.threadCount}</b> 主题</span>
+              <span className="meta-dot" aria-hidden="true">·</span>
+              <span><b>{c.postCount}</b> 回复</span>
             </span>
           </Link>
         ))}

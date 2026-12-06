@@ -101,7 +101,7 @@
   --field-edge: #6b6b6b;
   --ink: #1b1b1b;
   --ink-dim: #3d3d3d;
-  --ink-faint: #525252;
+  --ink-faint: #404040;
   --icon-ink: #2b2b2b;
   --grass: #4f8f2c;
   --grass-2: #37671c;
@@ -1080,11 +1080,13 @@ input, textarea, select {
   font-size: 16px;
 }
 .server-tagline {
+  display: block;
   font-size: 13px;
   color: var(--ink-faint);
   margin-top: 4px;
 }
 .server-last {
+  display: block;
   margin-top: 6px;
   font-size: 12px;
   color: var(--ink-dim);
@@ -1095,20 +1097,25 @@ input, textarea, select {
 .server-last span {
   color: var(--ink-faint);
 }
+
 .server-meta {
-  text-align: right;
-  font-family: var(--font-pixel);
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--ink-faint);
-  display: grid;
-  gap: 6px;
-  justify-items: end;
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 8px;
+  white-space: nowrap;
 }
 .server-meta b {
   color: var(--ink);
-  font-weight: 400;
-  font-size: 14px;
-  margin-right: 3px;
+  font-weight: 500;
+  font-size: 13px;
+  margin-right: 2px;
+}
+.server-meta .meta-dot {
+  color: var(--ink-faint);
+  opacity: 0.7;
 }
 .server-arrow {
   color: var(--ink-faint);
@@ -1438,8 +1445,18 @@ input, textarea, select {
   flex-wrap: wrap;
 }
 .op-xp {
-  width: 130px;
+  width: 148px;
   flex: none;
+  display: grid;
+  gap: 6px;
+  justify-items: end;
+}
+.op-xp-note {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-faint);
+  white-space: nowrap;
 }
 .op-body {
   padding: 22px 20px 18px;
@@ -1527,9 +1544,10 @@ input, textarea, select {
   gap: 6px;
 }
 .post-floor {
-  font-family: var(--font-pixel);
   font-size: 11px;
   color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
 }
 .post-main { min-width: 0; }
 .post-head {
@@ -1574,9 +1592,10 @@ input, textarea, select {
   margin-top: 14px;
   padding-top: 10px;
   border-top: 2px solid var(--panel-lo);
-  font-size: 12px;
-  color: var(--ink-faint);
-  font-style: italic;
+  font-size: 12.5px;
+  color: var(--ink-dim);
+  font-style: normal;
+  opacity: 0.85;
 }
 .quote {
   border: 4px solid transparent;
@@ -1607,6 +1626,27 @@ input, textarea, select {
 .reply-panel {
   margin-top: 18px;
   padding: 14px;
+}
+.reply-gate {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+}
+.reply-gate .gate-copy { min-width: 0; }
+.reply-gate .gate-title {
+  font-family: var(--font-pixel);
+  font-size: 15px;
+}
+.reply-gate .gate-detail {
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: var(--ink-faint);
+}
+.reply-gate .btn { flex: none; margin-left: auto; }
+@media (max-width: 560px) {
+  .reply-gate { flex-wrap: wrap; }
+  .reply-gate .btn { margin-left: 42px; }
 }
 .reply-head {
   display: flex;
@@ -1994,16 +2034,17 @@ fieldset { border: 0; padding: 0; margin: 0; }
   gap: 18px;
   flex-wrap: wrap;
   margin-top: 12px;
-  font-family: var(--font-pixel);
-  font-size: 12px;
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
   color: var(--ink-faint);
 }
 .profile-stats b {
   display: inline;
-  font-size: 17px;
-  margin-right: 3px;
+  font-size: 15px;
+  margin-right: 4px;
   color: var(--ink);
-  font-weight: 400;
+  font-weight: 600;
   line-height: 1.3;
 }
 .profile-grid {
@@ -2435,8 +2476,10 @@ fieldset { border: 0; padding: 0; margin: 0; }
   .section-head { align-items: flex-start; flex-direction: column; gap: 4px; }
   .rail { grid-template-columns: minmax(0, 1fr); }
   .server-item { grid-template-columns: 44px minmax(0, 1fr); }
+  /* 手机上版块行已经很窄，最新主题会挤成第四行，收起来只留 tagline + 统计 */
+  .server-last { display: none; }
   .server-icon { width: 40px; height: 40px; }
-  .server-meta { grid-column: 2; display: flex; gap: 14px; justify-items: start; text-align: left; }
+  .server-meta { grid-column: 2; justify-content: flex-start; gap: 10px; }
   .thread-row { grid-template-columns: 32px minmax(0, 1fr); }
   .thread-icon { width: 30px; height: 30px; }
   .thread-stats { grid-column: 2; justify-content: flex-start; }
@@ -2613,3 +2656,38 @@ fieldset { border: 0; padding: 0; margin: 0; }
 .pw-toggle:hover { color: var(--ink); border-color: var(--line-strong); }
 .section-hint { font-size: 12px; color: var(--ink-faint); }
 .is-bookmarked { color: var(--gold, #d8a531) !important; border-color: var(--gold, #d8a531) !important; }
+
+/* ------------------------------------------------------------------- meta */
+
+/* 注意：这段必须放在文件末尾，否则会被后面同名组件的 font-family 覆盖。 */
+
+/* Fusion Pixel 的「0」带斜杠，12–13px 下会糊成一个符号（点赞 0 看起来像 Ø）。
+   计数、时间戳这类元信息统一走正文字体 + 等宽数字，字形清楚，也不会跳动。 */
+.thread-stats,
+.hot-like,
+.player-xp,
+.server-meta,
+.op-sub,
+.post-time,
+.hero-stats,
+.stats-row,
+.editor-count,
+.rank-sub,
+.rank-xp,
+.reply-hint {
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+/* 白天主题：分类色、金色数字在浅灰面板上偏亮，压暗以保住 4.5:1 */
+:root[data-theme="day"] .thread-sub .cat,
+:root[data-theme="day"] .cat-accent.cat,
+:root[data-theme="day"] .rank-xp,
+:root[data-theme="day"] .tag {
+  filter: saturate(1.05) brightness(0.72);
+}
+:root[data-theme="day"] .rank-xp {
+  color: var(--gold-2);
+  filter: none;
+}

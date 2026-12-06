@@ -113,10 +113,10 @@ export function ProfilePage() {
               </p>
             </div>
             <div className="profile-stats">
-              <span><b>{u.threadCount}</b>主题</span>
-              <span><b>{u.postCount}</b>回复</span>
-              <span><b>{u.likesReceived}</b>获赞</span>
-              <span><b>{u.streak ?? 0}</b>连续签到</span>
+              <span><b>{u.threadCount}</b> 主题</span>
+              <span><b>{u.postCount}</b> 回复</span>
+              <span><b>{u.likesReceived}</b> 获赞</span>
+              <span><b>{u.streak ?? 0}</b> 连续签到</span>
               <span style={{ alignSelf: "center" }}>加入于 {shortDate(u.joinedAt)}</span>
             </div>
           </div>

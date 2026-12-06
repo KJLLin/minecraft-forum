@@ -312,7 +312,10 @@ export function ThreadPage() {
             </div>
           </div>
           <div className="op-xp">
-            <LevelBar level={data.author.level} percent={data.author.levelPercent ?? 0} />
+            <LevelBar level={data.author.level} percent={data.author.levelPercent ?? 0} compact />
+            <span className="op-xp-note">
+              Lv.{data.author.level} · 距 Lv.{data.author.level + 1} 还差 {100 - Math.round(data.author.levelPercent ?? 0)}%
+            </span>
           </div>
         </div>
 
@@ -419,7 +422,7 @@ export function ThreadPage() {
               <Markdown text={post.body} />
             </div>
             {(post.author.signature || (post.author.role !== "user")) && post.author.signature ? (
-              <p className="post-sign">{post.author.signature}</p>
+              <p className="post-sign">— {post.author.signature}</p>
             ) : null}
             <div className="post-foot">
               <button
@@ -528,13 +531,15 @@ export function ThreadPage() {
           </div>
         </Panel>
       ) : (
-        <Panel className="reply-panel">
-          <Empty
-            icon="user"
-            title="登录后就能回复"
-            detail="用同一个用户名，走到哪都是你的皮肤。"
-            action={<BtnLink to={`/login?next=${encodeURIComponent(`/t/${threadId}`)}`} variant="primary" size="sm">去登录</BtnLink>}
-          />
+        <Panel className="reply-panel reply-gate">
+          <PixelIcon name="user" size={28} />
+          <div className="gate-copy">
+            <p className="gate-title">登录后就能回复</p>
+            <p className="gate-detail">用同一个用户名，走到哪都是你的皮肤。</p>
+          </div>
+          <BtnLink to={`/login?next=${encodeURIComponent(`/t/${threadId}`)}`} variant="primary" size="sm">
+            去登录
+          </BtnLink>
         </Panel>
       )}
 

@@ -186,8 +186,9 @@ export function Home() {
                         )}
                       </span>
                       <span className="server-meta">
-                        <span><b>{cat.threadCount}</b>主题</span>
-                        <span>{cat.postCount}回复</span>
+                        <span><b>{cat.threadCount}</b> 主题</span>
+                        <span className="meta-dot" aria-hidden="true">·</span>
+                        <span><b>{cat.postCount}</b> 回复</span>
                       </span>
                     </Link>
                   ))}
