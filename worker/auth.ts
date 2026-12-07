@@ -94,6 +94,7 @@ function mapUser(row: Record<string, unknown>): SessionUser {
     xp: Number(row.xp ?? 0),
     bio: String(row.bio ?? ""),
     signature: String(row.signature ?? ""),
+    avatar: String(row.avatar ?? ""),
     status: (row.status as SessionUser["status"]) ?? "active",
     createdAt: String(row.created_at ?? ""),
     streak: Number(row.streak ?? 0),

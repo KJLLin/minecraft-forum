@@ -20,7 +20,8 @@
 **账号**
 
 - 用户名 + 密码注册登录，不绑邮箱、不绑手机（邮箱可选）；全新部署时**第一个注册的账号自动成为管理员**
-- 根据用户名哈希生成 8×8 方块头像，自动带发型 / 眼镜 / 胡子变体
+- 头像：默认按用户名哈希生成 8×8 方块头（带发型 / 眼镜 / 胡子变体）；也可以在个人页从 14 个内置像素脸里挑一个，或上传自己的图
+- 头像以 PNG 存在数据库里（`users.avatar`），库里的脸是 8×8、上传图压成 16×16，一张 200–600 字节，整个排行榜都带着头像也不心疼带宽
 - 30 天会话，HttpOnly Cookie，Session Token 只存哈希
 - 个人资料：简介、签名档、修改密码、每日签到
 - 在线状态：每次请求按 5 分钟节流写 `last_seen_at`，首页显示「在线 / 玩家总数」
@@ -75,6 +76,10 @@
 
 ![主题详情](docs/thread.png)
 
+改头像时，内置脸和上传入口在同一个弹窗里：
+
+![头像选择](docs/avatar-picker.png)
+
 ![移动端](docs/mobile.png)
 
 ## 技术栈
@@ -84,7 +89,7 @@
 | 前端 | Vite 6 + React 19 + TypeScript + React Router 7 |
 | Markdown | marked + DOMPurify |
 | 后端 | 单个 Cloudflare Worker（`worker/index.ts`） |
-| 数据库 | Cloudflare D1（SQLite），9 张表 |
+| 数据库 | Cloudflare D1（SQLite），9 张表（头像是一列 PNG data URL，不另开对象存储） |
 | 静态资源 | Workers Assets，SPA fallback，`/api/*` 先走 Worker |
 | 测试 | Vitest（等级/经验规则 + 响应解析/错误分类单测，11 例） |
 | CI | GitHub Actions（类型检查 + 单测 + 构建） |

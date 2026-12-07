@@ -71,7 +71,7 @@ export function SearchPage() {
                   <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                     {data!.users.map((u) => (
                       <Link key={u.id} to={`/u/${u.username}`} className="tag" style={{ height: 34, gap: 8, padding: "0 10px" }}>
-                        <Avatar name={u.username} size={20} />
+                        <Avatar name={u.username} avatar={u.avatar} size={20} />
                         {u.username}
                       </Link>
                     ))}
@@ -145,7 +145,7 @@ export function LeaderboardPage() {
         {(data?.players ?? []).map((p) => (
           <Link key={p.id} to={`/u/${p.username}`} className="rank-row">
             <span className="rank-place">{String(p.place).padStart(2, "0")}</span>
-            <Avatar name={p.username} size={30} />
+            <Avatar name={p.username} avatar={p.avatar} size={30} />
             <span style={{ minWidth: 0 }}>
               <span className="rank-name">{p.username}</span>
               <span className="rank-sub">Lv.{p.level} · {p.rank} · {p.threadCount} 主题 / {p.postCount} 回复</span>

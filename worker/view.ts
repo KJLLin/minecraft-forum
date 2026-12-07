@@ -15,6 +15,7 @@ export function authorOf(row: Row, prefix = ""): AuthorDTO {
     rank: p.rank.title,
     levelPercent: p.percent,
     signature: row[`${prefix}signature`] ? String(row[`${prefix}signature`]) : undefined,
+    avatar: row[`${prefix}avatar`] ? String(row[`${prefix}avatar`]) : undefined,
   };
 }
 
@@ -30,6 +31,7 @@ export function userOf(user: SessionUser, extra: Record<string, unknown> = {}) {
     levelPercent: p.percent,
     bio: user.bio,
     signature: user.signature,
+    avatar: user.avatar || undefined,
     joinedAt: user.createdAt,
     status: user.status,
     streak: user.streak,
@@ -98,14 +100,14 @@ export const THREAD_COLUMNS = `
   t.reply_count, t.like_count, t.views, t.pinned, t.locked,
   c.slug AS cat_slug, c.name AS cat_name, c.icon AS cat_icon, c.accent AS cat_accent,
   u.id AS author_id, u.username AS author_name, u.role AS author_role, u.xp AS author_xp,
-  u.signature AS author_signature
+  u.signature AS author_signature, u.avatar AS author_avatar
 `;
 
 export const POST_COLUMNS = `
   p.id, p.body, p.created_at, p.like_count, p.quote_post_id,
   u.id AS author_id, u.username AS author_name, u.role AS author_role, u.xp AS author_xp,
-  u.signature AS author_signature,
+  u.signature AS author_signature, u.avatar AS author_avatar,
   qp.id AS quote_id, qp.body AS quote_body,
   qu.id AS quote_author_id, qu.username AS quote_author_name,
-  qu.role AS quote_author_role, qu.xp AS quote_author_xp
+  qu.role AS quote_author_role, qu.xp AS quote_author_xp, qu.avatar AS quote_author_avatar
 `;

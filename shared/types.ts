@@ -10,6 +10,7 @@ export interface UserDTO {
   rank: string;
   bio: string;
   signature: string;
+  avatar?: string;
   joinedAt: string;
   status: "active" | "muted" | "banned";
   streak?: number;
@@ -25,6 +26,7 @@ export interface AuthorDTO {
   rank: string;
   levelPercent?: number;
   signature?: string;
+  avatar?: string;
 }
 
 export interface CategoryRef {

@@ -22,13 +22,35 @@ function rnd(seed: number, n: number) {
 
 interface Props {
   name: string;
+  /** Stored PNG data URL. Empty or missing falls back to the generated head. */
+  avatar?: string;
   size?: number;
   className?: string;
   title?: string;
 }
 
-/** Deterministic 8×8 Minecraft-style head, generated from the username. */
-export function Avatar({ name, size = 32, className, title }: Props) {
+/**
+ * A player head. When the account has its own picture we show it; otherwise we
+ * draw a deterministic 8×8 face from the username, so older accounts keep the
+ * head they signed up with.
+ */
+export function Avatar({ name, avatar, size = 32, className, title }: Props) {
+  if (avatar) {
+    return (
+      <img
+        className={`avatar ${className ?? ""}`}
+        src={avatar}
+        width={size}
+        height={size}
+        alt={title ?? `${name} 的头像`}
+        draggable={false}
+      />
+    );
+  }
+  return <GeneratedHead name={name} size={size} className={className} title={title} />;
+}
+
+function GeneratedHead({ name, size = 32, className, title }: Props) {
   const pixels = useMemo(() => {
     const seed = hash(name.toLowerCase() || "steve");
     const skin = SKIN[Math.floor(rnd(seed, 1) * SKIN.length)];

@@ -99,7 +99,7 @@ export async function getOverview(_req: Request, env: Env, user: SessionUser | n
       .bind(new Date(Date.now() - 14 * 86400_000).toISOString())
       .all<Row>(),
     env.DB.prepare(
-      `SELECT id, username, role, xp FROM users WHERE status != 'banned' ORDER BY xp DESC LIMIT 6`,
+      `SELECT id, username, role, xp, avatar FROM users WHERE status != 'banned' ORDER BY xp DESC LIMIT 6`,
     ).all<Row>(),
     env.DB.prepare(
       `SELECT * FROM (
@@ -133,7 +133,7 @@ export async function getOverview(_req: Request, env: Env, user: SessionUser | n
     latest: latest.results.map((r) => threadOf(r, liked.has(Number(r.id)))).map((t) => ({ ...t, excerpt: undefined })),
     hot: hot.results.map((r) => threadOf(r, liked.has(Number(r.id)))).map((t) => ({ ...t, excerpt: undefined })),
     players: players.results.map((r) =>
-      authorOf({ author_id: r.id, author_name: r.username, author_role: r.role, author_xp: r.xp }, "author_"),
+      authorOf({ author_id: r.id, author_name: r.username, author_role: r.role, author_xp: r.xp, author_avatar: r.avatar }, "author_"),
     ),
   });
 }
@@ -461,13 +461,13 @@ export async function search(req: Request, env: Env, user: SessionUser | null) {
     .all<Row>();
   const liked = await likedIds(env.DB, user?.id, "thread", results.map((r) => Number(r.id)));
   const { results: users } = await env.DB.prepare(
-    "SELECT id, username, role, xp FROM users WHERE username LIKE ? AND status != 'banned' LIMIT 6",
+    "SELECT id, username, role, xp, avatar FROM users WHERE username LIKE ? AND status != 'banned' LIMIT 6",
   )
     .bind(like)
     .all<Row>();
   return json({
     threads: results.map((r) => threadOf(r, liked.has(Number(r.id)))).map((t) => ({ ...t, excerpt: excerptOf(t.excerpt ?? "") })),
-    users: users.map((r) => authorOf({ author_id: r.id, author_name: r.username, author_role: r.role, author_xp: r.xp }, "author_")),
+    users: users.map((r) => authorOf({ author_id: r.id, author_name: r.username, author_role: r.role, author_xp: r.xp, author_avatar: r.avatar }, "author_")),
     page,
     pageCount: pageOf(Number(total?.n ?? 0), PAGE_SIZE),
     total: Number(total?.n ?? 0),

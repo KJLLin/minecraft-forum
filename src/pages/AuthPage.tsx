@@ -53,7 +53,7 @@ export function AuthPage() {
             一个用户名，<br />一身自己的皮肤。
           </h1>
           <p className="auth-sub">
-            方块论坛不需要邮箱验证，也不绑定手机。取个 3-16 位的名字，系统会按它给你画一个方块头。
+            方块论坛不需要邮箱验证，也不绑定手机。取个 3-16 位的名字，先按它给你画一个方块头；进站后还能换头像库里的脸，或传自己的图。
           </p>
           <div className="auth-points">
             <p className="auth-point"><PixelIcon name="diamond" size={16} />发帖、回复、被点赞都能涨经验</p>

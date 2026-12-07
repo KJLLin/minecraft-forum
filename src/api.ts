@@ -120,7 +120,7 @@ export const api = {
   login: (username: string, password: string) => post<{ user: UserDTO }>("/auth/login", { username, password }),
   logout: () => post<{ ok: true }>("/auth/logout"),
   checkin: () => post<{ gain: number; streak: number; xp: number; level: number; rank: string; percent: number }>("/me/checkin"),
-  updateMe: (data: { bio?: string; signature?: string }) => patch<{ user: UserDTO }>("/me", data),
+  updateMe: (data: { bio?: string; signature?: string; avatar?: string }) => patch<{ user: UserDTO }>("/me", data),
   changePassword: (data: { current: string; next: string }) => post<{ ok: true }>("/me/password", data),
 
   overview: () => get<OverviewDTO>("/overview"),

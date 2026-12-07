@@ -296,7 +296,7 @@ export function ThreadPage() {
 
       <article className="panel op-panel">
         <div className="op-head">
-          <span className="op-avatar"><Avatar name={data.author.username} size={44} /></span>
+          <span className="op-avatar"><Avatar name={data.author.username} avatar={data.author.avatar} size={44} /></span>
           <div className="op-meta">
             <div className="op-name">
               <Link to={`/u/${data.author.username}`}>{data.author.username}</Link>
@@ -396,7 +396,7 @@ export function ThreadPage() {
         <article key={post.id} className="panel post">
           <div className="post-side">
             <Link to={`/u/${post.author.username}`}>
-              <Avatar name={post.author.username} size={40} />
+              <Avatar name={post.author.username} avatar={post.author.avatar} size={40} />
             </Link>
             <span className="post-floor">{floorStart + i + 2} 楼</span>
           </div>

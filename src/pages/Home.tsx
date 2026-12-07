@@ -278,7 +278,7 @@ export function Home() {
               </div>
               {(data?.players ?? []).map((p) => (
                 <Link key={p.id} to={`/u/${p.username}`} className="player-row">
-                  <Avatar name={p.username} size={28} />
+                  <Avatar name={p.username} avatar={p.avatar} size={28} />
                   <span>
                     <span className="player-name">{p.username}</span>
                     <span className="player-rank">Lv.{p.level} {p.rank}</span>

@@ -15,6 +15,40 @@ type Row = Record<string, any>;
 
 const THIRTY_DAYS = 30 * 86400;
 
+/* ---------------------------------------------------------------- avatars */
+
+const AVATAR_MAX_CHARS = 2400;
+const PNG_PREFIX = "data:image/png;base64,";
+
+/**
+ * Avatars are stored as a tiny PNG data URL (a built-in 8×8 pixel head, or a
+ * photo squashed to 16×16). Enforce that shape on the server too: a data URL of
+ * any other type would happily become an <img src>, and an unbounded string
+ * would bloat every thread listing.
+ */
+function validateAvatar(raw: string): string {
+  if (raw === "") return "";
+  if (!raw.startsWith(PNG_PREFIX)) throw new HttpError(400, "头像只支持 PNG 图片");
+  const b64 = raw.slice(PNG_PREFIX.length);
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(b64)) throw new HttpError(400, "头像数据不完整，换一张试试");
+  if (raw.length > AVATAR_MAX_CHARS) throw new HttpError(413, "头像太大了，压缩后再传");
+  let bytes: Uint8Array;
+  try {
+    const bin = atob(b64);
+    bytes = Uint8Array.from(bin, (ch) => ch.charCodeAt(0));
+  } catch {
+    throw new HttpError(400, "头像数据不完整，换一张试试");
+  }
+  if (bytes.length < 24 || bytes[0] !== 0x89 || bytes[1] !== 0x50 || bytes[2] !== 0x4e || bytes[3] !== 0x47) {
+    throw new HttpError(400, "头像不是有效的 PNG");
+  }
+  const w = ((bytes[16] << 24) | (bytes[17] << 16) | (bytes[18] << 8) | bytes[19]) >>> 0;
+  const h = ((bytes[20] << 24) | (bytes[21] << 16) | (bytes[22] << 8) | bytes[23]) >>> 0;
+  if (w !== h) throw new HttpError(400, "头像必须是正方形");
+  if (w < 4 || w > 64) throw new HttpError(400, "头像尺寸要是 4–64 像素的正方形");
+  return raw;
+}
+
 function authResponse(user: Row, token: string, secure: boolean) {
   return json(
     { user: userOf(mapSessionUser(user)) },
@@ -31,6 +65,7 @@ function mapSessionUser(row: Row): SessionUser {
     xp: Number(row.xp ?? 0),
     bio: String(row.bio ?? ""),
     signature: String(row.signature ?? ""),
+    avatar: String(row.avatar ?? ""),
     status: row.status ?? "active",
     createdAt: String(row.created_at ?? ""),
     streak: Number(row.streak ?? 0),
@@ -111,10 +146,12 @@ export async function me(req: Request, env: Env, user: SessionUser | null) {
 
 export async function updateMe(req: Request, env: Env, user: SessionUser | null) {
   const me = requireUser(user);
-  const body = await readJson<{ bio?: string; signature?: string }>(req);
+  const body = await readJson<{ bio?: string; signature?: string; avatar?: string }>(req);
   const bio = body.bio === undefined ? null : str(body.bio, "简介", 0, 200);
   const signature = body.signature === undefined ? null : str(body.signature, "签名", 0, 120);
-  if (bio === null && signature === null) throw new HttpError(400, "没有要保存的内容");
+  const avatar = body.avatar === undefined ? null : validateAvatar(String(body.avatar));
+  if (bio === null && signature === null && avatar === null) throw new HttpError(400, "没有要保存的内容");
+  if (avatar !== null) rateLimit(`avatar:${me.id}`, 12, 60 * 60_000);
   const sets: string[] = [];
   const values: unknown[] = [];
   if (bio !== null) {
@@ -124,6 +161,10 @@ export async function updateMe(req: Request, env: Env, user: SessionUser | null)
   if (signature !== null) {
     sets.push("signature = ?");
     values.push(signature);
+  }
+  if (avatar !== null) {
+    sets.push("avatar = ?");
+    values.push(avatar);
   }
   await env.DB.prepare(`UPDATE users SET ${sets.join(", ")} WHERE id = ?`).bind(...values, me.id).run();
   const row = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(me.id).first<Row>();
@@ -234,7 +275,7 @@ export async function profile(req: Request, env: Env, viewer: SessionUser | null
 
 export async function leaderboard(_req: Request, env: Env) {
   const { results } = await env.DB.prepare(
-    `SELECT id, username, role, xp, bio,
+    `SELECT id, username, role, xp, bio, avatar,
       (SELECT COUNT(*) FROM threads t WHERE t.author_id = users.id AND t.deleted = 0) AS thread_count,
       (SELECT COUNT(*) FROM posts p WHERE p.author_id = users.id AND p.deleted = 0) AS post_count
      FROM users WHERE status != 'banned' ORDER BY xp DESC LIMIT 20`,
@@ -242,7 +283,7 @@ export async function leaderboard(_req: Request, env: Env) {
   return json({
     players: results.map((r, i) => ({
       place: i + 1,
-      ...authorOf({ author_id: r.id, author_name: r.username, author_role: r.role, author_xp: r.xp }, "author_"),
+      ...authorOf({ author_id: r.id, author_name: r.username, author_role: r.role, author_xp: r.xp, author_avatar: r.avatar }, "author_"),
       bio: String(r.bio ?? ""),
       threadCount: Number(r.thread_count ?? 0),
       postCount: Number(r.post_count ?? 0),

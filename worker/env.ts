@@ -10,6 +10,7 @@ export interface SessionUser {
   xp: number;
   bio: string;
   signature: string;
+  avatar: string;
   status: "active" | "muted" | "banned";
   createdAt: string;
   streak: number;

@@ -134,7 +134,7 @@ export function Layout({ children }: { children: ReactNode }) {
 
             {user ? (
               <Link to={`/u/${user.username}`} className="user-chip" aria-label={`我的主页：${user.username}`}>
-                <Avatar name={user.username} size={26} />
+                <Avatar name={user.username} avatar={user.avatar} size={26} />
                 <span className="user-chip-text">
                   <span className="user-chip-name">{user.username}</span>
                   <span className="user-chip-lv">Lv.{user.level}</span>

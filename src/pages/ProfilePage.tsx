@@ -4,6 +4,7 @@ import { api } from "../api";
 import { useApi, usePageTitle } from "../lib/hooks";
 import { useAuth, useToast, notifyError } from "../state";
 import { Avatar } from "../components/Avatar";
+import { AvatarPicker } from "../components/AvatarPicker";
 import { PixelIcon } from "../components/PixelIcon";
 import { BlockIcon } from "../components/BlockIcon";
 import { Btn, BtnLink, ErrorState, LevelBar, Modal, Panel, Skeleton, Tag } from "../components/Bits";
@@ -18,6 +19,7 @@ export function ProfilePage() {
   const [editing, setEditing] = useState(false);
   const [bio, setBio] = useState("");
   const [signature, setSignature] = useState("");
+  const [avatar, setAvatar] = useState("");
   const [busy, setBusy] = useState(false);
   const [checking, setChecking] = useState(false);
   const [pwOpen, setPwOpen] = useState(false);
@@ -61,13 +63,14 @@ export function ProfilePage() {
   const openEdit = () => {
     setBio(u.bio ?? "");
     setSignature(u.signature ?? "");
+    setAvatar(u.avatar ?? "");
     setEditing(true);
   };
 
   const save = async () => {
     setBusy(true);
     try {
-      await api.updateMe({ bio: bio.trim(), signature: signature.trim() });
+      await api.updateMe({ bio: bio.trim(), signature: signature.trim(), avatar });
       push("资料已保存");
       setEditing(false);
       window.location.reload();
@@ -97,7 +100,7 @@ export function ProfilePage() {
       <Panel>
         <div className="profile-head">
           <div className="profile-avatar">
-            <Avatar name={u.username} size={72} />
+            <Avatar name={u.username} avatar={u.avatar} size={72} />
           </div>
           <div className="profile-main">
             <div className="profile-name">
@@ -214,7 +217,7 @@ export function ProfilePage() {
         <aside className="rail">
           <Panel className="stats-box">
             <p className="rail-title"><PixelIcon name="book" size={18} />签名档</p>
-            <p style={{ fontSize: 13, color: "var(--ink-dim)", fontStyle: "italic" }}>
+            <p style={{ fontSize: 13, color: "var(--ink-dim)" }}>
               {u.signature || "还没有签名档。在「编辑资料」里写一句吧。"}
             </p>
           </Panel>
@@ -246,6 +249,10 @@ export function ProfilePage() {
           </>
         }
       >
+        <div className="field">
+          <label>头像</label>
+          <AvatarPicker name={u.username} value={avatar} onChange={setAvatar} />
+        </div>
         <div className="field">
           <label htmlFor="bio">简介（200 字以内）</label>
           <textarea id="bio" className="textarea" value={bio} maxLength={200} onChange={(e) => setBio(e.target.value)}
