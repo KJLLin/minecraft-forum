@@ -60,14 +60,14 @@ export function AvatarPicker({ name, value, onChange }: Props) {
         <div className="avatar-current-meta">
           <p className="avatar-current-title">
             {onDefault
-              ? "按用户名生成"
+              ? "按用户名分配"
               : libItem
                 ? `${libItem.name} · ${libItem.tag}`
                 : `自定义头像 · ${edge >= 24 ? "清晰" : "像素"} ${edge}×${edge}`}
           </p>
           <p className="field-hint">
             {onDefault
-              ? "同一个名字永远画出同一张脸"
+              ? "同一个名字永远分到同一张脸"
               : libItem
                 ? "来自游戏原版贴图，像素一点没改"
                 : edge >= 24

@@ -58,7 +58,7 @@ export function AuthPage() {
             一个用户名，<br />一身自己的皮肤。
           </h1>
           <p className="auth-sub">
-            取个 3-16 位的名字，再留一个邮箱——它只用来认领这个号，不验证、不发广告、也不出现在帖子里。注册完先按名字给你画个方块头，进站后还能换头像库里的脸，或传自己的图。
+            取个 3-16 位的名字，再留一个邮箱——它只用来认领这个号，不验证、不发广告、也不出现在帖子里。注册完先按名字分一张原版脸，进站后还能换头像库里的脸，或传自己的图。
           </p>
           <div className="auth-points">
             <p className="auth-point"><PixelIcon name="diamond" size={16} />发帖、回复、被点赞都能涨经验</p>
@@ -81,7 +81,7 @@ export function AuthPage() {
             <Avatar name={username || "steve"} size={44} />
             <div>
               <p className="name">{username || "你的方块头"}</p>
-              <p className="hint">输入用户名，皮肤会实时预览</p>
+              <p className="hint">输入用户名，头像会实时分配</p>
             </div>
           </div>
 

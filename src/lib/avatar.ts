@@ -1,5 +1,3 @@
-import type { AvatarStyle } from "./avatar-lib";
-
 /**
  * Avatars are stored as a PNG data URL, so this module is the only place that
  * knows how pixels become pictures. Library faces come straight from the game's
@@ -12,11 +10,6 @@ export const UPLOAD_EDGE = 16;
 export const CLEAR_EDGE = 48;
 const CLEAR_FALLBACK = [48, 40, 32];
 export const AVATAR_MAX_CHARS = 12000;
-
-/** 库里的脸本身就是 8×8 PNG，直接拿来用，不再画一遍。 */
-export function libAvatarToPng(item: AvatarStyle): string {
-  return item.png;
-}
 
 function canvasOf(size: number) {
   const canvas = document.createElement("canvas");
@@ -113,11 +106,4 @@ export function pngEdgeSize(png: string): number {
   }
   edgeCache.set(png, edge);
   return edge;
-}
-
-/** Which library id does this stored avatar correspond to, if any? */
-export function matchLibrary(avatar: string, library: AvatarStyle[]): string | null {
-  if (!avatar) return null;
-  const hit = library.find((item) => libAvatarToPng(item) === avatar);
-  return hit ? hit.id : null;
 }

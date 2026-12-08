@@ -36,8 +36,3 @@ export const AVATAR_LIB: AvatarStyle[] = [
   { id: "cow", name: "牛", tag: "动物", png: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAoUlEQVR42n2OIQ6DMBiFvza0t8ARNKoWg+AAHKAJR9gR5nBTWDgDF5itmplbLaJX2JL9M4NsybJPvffyiUfjSpnnWZZlkboqJIQgIQSpq0Ku4ygZb07HA8ZqnHMopairAgDVuFL4g4oxfgl912Ks5nF/YqxGAeK9B2CaJmKM9F0LgLGazHtPSgmATfwks9aqPM/3YRgGzpfb3vUW1nX9efIFMn40SVdGeR4AAAAASUVORK5CYII=" },
   { id: "sheep", name: "羊", tag: "动物", png: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAArklEQVR42oXLLQ9BURzA4d8x4b7Yrexm3Scw1SfQbb6BZJIkmaKaapKNkWUCkV03CFc5M7v7c7QjGJN4+qO01jZNU8JCHrkbkiQhDENynsshOpJdj/u4ns+JF3O/cZQr5UaHy2aOchzHGmNYjboAVOotlFJorVmP+6jloG1dz/9sgIdcKdWa7CY9VBzHdr8YUi2WAZhuZ5RqTQCCICD7Huco4puIICIoay2/ZPjjCVYhSxNJO/l4AAAAAElFTkSuQmCC" },
 ];
-
-/** 按 id 找一张脸，找不到返回 undefined。 */
-export function findAvatar(id: string): AvatarStyle | undefined {
-  return AVATAR_LIB.find((item) => item.id === id);
-}
