@@ -74,7 +74,7 @@ export function AvatarPicker({ name, value, onChange }: Props) {
                 ? "来自游戏原版贴图，像素一点没改"
                 : edge >= 24
                   ? "保留照片细节，显示时平滑缩放"
-                  : "已压成 16×16 的 PNG，存在你的账号里"}
+                  : `已压成 ${edge}×${edge} 的 PNG，存在你的账号里`}
           </p>
         </div>
       </div>
