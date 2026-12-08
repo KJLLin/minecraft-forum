@@ -2000,7 +2000,7 @@ fieldset { border: 0; padding: 0; margin: 0; }
 }
 .auth-avatar-toggle:hover { color: var(--ink); }
 .auth-lib {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 .auth-avatar-reset {
   justify-self: start;
@@ -2876,7 +2876,7 @@ label {
 }
 .avatar-lib {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 6px;
 }
 .avatar-slot {
@@ -2918,5 +2918,5 @@ label {
 }
 
 @media (max-width: 520px) {
-  .avatar-lib { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .avatar-lib { gap: 5px; }
 }
