@@ -213,7 +213,7 @@ migrations/0002_bookmarks.sql 收藏夹表
 seed.sql                     演示数据（8 人 / 10 帖 / 18 回复 / 30 赞 / 6 收藏）
 shared/                      前后端共用的类型与经验规则（含单测）
 worker/                      Worker 路由、认证、帖子、用户、管理 API、RSS/Sitemap
-src/lib/avatar-lib.ts         9 张原版贴图（8×8 / 16×16 PNG data URL）
+src/lib/avatar-lib.ts         9 张原版贴图（8×8 / 16×16 / 64×64 PNG data URL）
 public/sw.js                 Service Worker：静态资源 cache-first、页面 network-first
 public/_headers              安全响应头与静态资源缓存策略
 public/robots.txt            robots（实际由 Worker 动态补全 Sitemap 域名）

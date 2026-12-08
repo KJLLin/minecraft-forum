@@ -52,6 +52,8 @@ export function AvatarPicker({ name, value, onChange }: Props) {
   const onDefault = !value;
   const libItem = AVATAR_LIB.find((item) => item.png === value);
   const edge = value && !libItem ? pngEdgeSize(value) : 0;
+  /** 像素/清晰两档只对「自己传的图」有意义，库里的图是死的，不用给开关。 */
+  const isCustom = !!value && !libItem;
 
   return (
     <div className="avatar-picker">
@@ -113,6 +115,7 @@ export function AvatarPicker({ name, value, onChange }: Props) {
         </Btn>
       </div>
 
+      {isCustom && (
       <div className="avatar-mode" role="group" aria-label="上传后的清晰度">
         <button
           type="button"
@@ -131,13 +134,16 @@ export function AvatarPicker({ name, value, onChange }: Props) {
           清晰 {CLEAR_EDGE}×{CLEAR_EDGE}
         </button>
       </div>
+      )}
 
       {error && <p className="field-error">{error}</p>}
-      <p className="field-hint">
-        {pixelate
-          ? "像素模式会砍掉细节，只留色块——和游戏里的皮肤一个味道。"
-          : "清晰模式保留照片细节，缩到 48×48；细节太多时会自动降到 40 或 32。"}
-      </p>
+      {isCustom && (
+        <p className="field-hint">
+          {pixelate
+            ? "像素模式会砍掉细节，只留色块——和游戏里的皮肤一个味道。"
+            : "清晰模式保留照片细节，缩到 48×48；细节太多时会自动降到 40 或 32。"}
+        </p>
+      )}
     </div>
   );
 }
