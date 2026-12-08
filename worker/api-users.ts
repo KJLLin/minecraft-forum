@@ -17,14 +17,15 @@ const THIRTY_DAYS = 30 * 86400;
 
 /* ---------------------------------------------------------------- avatars */
 
-const AVATAR_MAX_CHARS = 2400;
+/* 16×16 的像素头约 300 字符，48×48 的清晰头能到 8–10 KB，上限留足余量。 */
+const AVATAR_MAX_CHARS = 12000;
 const PNG_PREFIX = "data:image/png;base64,";
 
 /**
- * Avatars are stored as a tiny PNG data URL (a built-in 8×8 pixel head, or a
- * photo squashed to 16×16). Enforce that shape on the server too: a data URL of
- * any other type would happily become an <img src>, and an unbounded string
- * would bloat every thread listing.
+ * Avatars are stored as a PNG data URL: either a built-in 8×8 pixel head, or the
+ * user's own photo at 16×16 (pixelated) or 48×48 (kept sharp). Enforce that
+ * shape on the server too: a data URL of any other type would happily become an
+ * <img src>, and an unbounded string would bloat every thread listing.
  */
 function validateAvatar(raw: string): string {
   if (raw === "") return "";

@@ -3,7 +3,7 @@ import { Avatar } from "./Avatar";
 import { Btn } from "./Bits";
 import { PixelIcon } from "./PixelIcon";
 import { AVATAR_LIB } from "../lib/avatar-lib";
-import { fileToAvatar } from "../lib/avatar";
+import { fileToAvatar, pngEdgeSize, CLEAR_EDGE, UPLOAD_EDGE } from "../lib/avatar";
 
 interface Props {
   name: string;
@@ -20,23 +20,38 @@ export function AvatarPicker({ name, value, onChange }: Props) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** 像素化开关：开着是 16×16 硬边，关掉是 48×48 保留细节。 */
+  const [pixelate, setPixelate] = useState(() => !(value && pngEdgeSize(value) >= 24));
+  /** 留着原文件，切换开关时不用再让用户选一次。 */
+  const lastFile = useRef<File | null>(null);
 
-  const pickFile = async (file: File | undefined) => {
-    if (!file) return;
+  const apply = async (file: File, asPixel: boolean) => {
     setError(null);
     setBusy(true);
     try {
-      onChange(await fileToAvatar(file));
+      onChange(await fileToAvatar(file, { pixelate: asPixel }));
     } catch (err) {
       setError(err instanceof Error ? err.message : "这张图处理不了，换一张试试");
     } finally {
       setBusy(false);
-      if (fileRef.current) fileRef.current.value = "";
     }
+  };
+
+  const pickFile = async (file: File | undefined) => {
+    if (!file) return;
+    lastFile.current = file;
+    await apply(file, pixelate);
+    if (fileRef.current) fileRef.current.value = "";
+  };
+
+  const switchMode = (next: boolean) => {
+    setPixelate(next);
+    if (lastFile.current) void apply(lastFile.current, next);
   };
 
   const onDefault = !value;
   const libItem = AVATAR_LIB.find((item) => item.png === value);
+  const edge = value && !libItem ? pngEdgeSize(value) : 0;
 
   return (
     <div className="avatar-picker">
@@ -44,14 +59,20 @@ export function AvatarPicker({ name, value, onChange }: Props) {
         <Avatar name={name} avatar={value || undefined} size={64} />
         <div className="avatar-current-meta">
           <p className="avatar-current-title">
-            {onDefault ? "按用户名生成" : libItem ? `${libItem.name} · ${libItem.tag}` : "自定义头像"}
+            {onDefault
+              ? "按用户名生成"
+              : libItem
+                ? `${libItem.name} · ${libItem.tag}`
+                : `自定义头像 · ${edge >= 24 ? "清晰" : "像素"} ${edge}×${edge}`}
           </p>
           <p className="field-hint">
             {onDefault
               ? "同一个名字永远画出同一张脸"
               : libItem
                 ? "来自游戏原版贴图，像素一点没改"
-                : "已压成 16×16 的 PNG，存在你的账号里"}
+                : edge >= 24
+                  ? "保留照片细节，显示时平滑缩放"
+                  : "已压成 16×16 的 PNG，存在你的账号里"}
           </p>
         </div>
       </div>
@@ -92,8 +113,31 @@ export function AvatarPicker({ name, value, onChange }: Props) {
         </Btn>
       </div>
 
+      <div className="avatar-mode" role="group" aria-label="上传后的清晰度">
+        <button
+          type="button"
+          className={`avatar-mode-btn ${pixelate ? "is-on" : ""}`}
+          aria-pressed={pixelate}
+          onClick={() => switchMode(true)}
+        >
+          像素 {UPLOAD_EDGE}×{UPLOAD_EDGE}
+        </button>
+        <button
+          type="button"
+          className={`avatar-mode-btn ${!pixelate ? "is-on" : ""}`}
+          aria-pressed={!pixelate}
+          onClick={() => switchMode(false)}
+        >
+          清晰 {CLEAR_EDGE}×{CLEAR_EDGE}
+        </button>
+      </div>
+
       {error && <p className="field-error">{error}</p>}
-      <p className="field-hint">上传的照片会被裁成正方形，压成 16×16 的取舍很狠——远看像块皮肤就行。</p>
+      <p className="field-hint">
+        {pixelate
+          ? "像素模式会砍掉细节，只留色块——和游戏里的皮肤一个味道。"
+          : "清晰模式保留照片细节，缩到 48×48；细节太多时会自动降到 40 或 32。"}
+      </p>
     </div>
   );
 }

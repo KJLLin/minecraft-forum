@@ -2793,6 +2793,37 @@ label {
   background: var(--panel-lo);
   object-fit: cover;
 }
+.avatar.avatar-smooth {
+  image-rendering: auto;
+  object-fit: cover;
+  background: var(--panel-lo);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+.avatar-mode {
+  display: inline-flex;
+  gap: 6px;
+}
+.avatar-mode-btn {
+  padding: 5px 10px;
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  color: var(--ink-dim);
+  background: var(--field);
+  border: 2px solid var(--panel-lo);
+  cursor: pointer;
+  transition: color 120ms, background-color 120ms, border-color 120ms;
+}
+.avatar-mode-btn:hover {
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+.avatar-mode-btn:active { transform: translateY(1px); }
+.avatar-mode-btn.is-on {
+  color: var(--ink);
+  border-color: var(--grass);
+  background: var(--panel-2);
+  box-shadow: inset 0 0 0 2px rgba(124, 179, 66, 0.16);
+}
 
 .avatar-picker {
   display: grid;

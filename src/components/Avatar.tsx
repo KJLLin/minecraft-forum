@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { pngEdgeSize } from "../lib/avatar";
 
 const SKIN = ["#F2C6A0", "#E6B489", "#CE9468", "#A9714B", "#7C5134"];
 const HAIR = ["#2A1B12", "#4A2C1A", "#7A4A24", "#C08A3E", "#D9D9D9", "#3A3A3A", "#8B2E2E", "#2E4C8B"];
@@ -36,9 +37,11 @@ interface Props {
  */
 export function Avatar({ name, avatar, size = 32, className, title }: Props) {
   if (avatar) {
+    // 8×8 / 16×16 的像素头放大要保留硬边；32 以上的清晰头改用平滑缩放。
+    const smooth = pngEdgeSize(avatar) >= 24;
     return (
       <img
-        className={`avatar ${className ?? ""}`}
+        className={`avatar ${smooth ? "avatar-smooth" : ""} ${className ?? ""}`}
         src={avatar}
         width={size}
         height={size}

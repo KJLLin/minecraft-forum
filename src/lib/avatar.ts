@@ -6,9 +6,12 @@ import type { AvatarStyle } from "./avatar-lib";
  * own textures (already 8×8, already PNG); uploads are squared down to 16×16.
  */
 
-/** Upload target edge. Minecraft's own skin head is 8×8, but 16×16 keeps a photo readable. */
+/** Pixelated upload target. Minecraft's own skin head is 8×8, 16×16 keeps a photo readable. */
 export const UPLOAD_EDGE = 16;
-export const AVATAR_MAX_CHARS = 2400;
+/** 清晰模式的目标边长，压不进上限时依次退到更小。 */
+export const CLEAR_EDGE = 48;
+const CLEAR_FALLBACK = [48, 40, 32];
+export const AVATAR_MAX_CHARS = 12000;
 
 /** 库里的脸本身就是 8×8 PNG，直接拿来用，不再画一遍。 */
 export function libAvatarToPng(item: AvatarStyle): string {
@@ -45,40 +48,71 @@ function loadWithImg(file: File): Promise<HTMLImageElement> {
   });
 }
 
+export interface UploadOptions {
+  /** true = 16×16 硬边像素头；false = 48×48 保留照片细节。 */
+  pixelate: boolean;
+}
+
+function drawAvatar(source: ImageBitmap | HTMLImageElement, edge: number, smooth: boolean): string {
+  const w = source.width;
+  const h = source.height;
+  const side = Math.min(w, h);
+  const sx = (w - side) / 2;
+  const sy = (h - side) / 2;
+  const canvas = canvasOf(edge);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("这个浏览器不支持图片处理");
+  ctx.imageSmoothingEnabled = smooth;
+  ctx.imageSmoothingQuality = "high";
+  ctx.clearRect(0, 0, edge, edge);
+  ctx.drawImage(source, sx, sy, side, side, 0, 0, edge, edge);
+  return canvas.toDataURL("image/png");
+}
+
 /**
- * Squash an uploaded picture into a square pixel head.
- * Centre-cropped, so a portrait keeps the face instead of the shoulders.
+ * Squash an uploaded picture into a square head, centre-cropped so a portrait
+ * keeps the face instead of the shoulders. Pixel mode throws away detail on
+ * purpose; clear mode keeps enough of it to look like a photo, and steps down
+ * to 40 or 32 only if the PNG does not fit the limit.
  */
-export async function fileToAvatar(file: File): Promise<string> {
+export async function fileToAvatar(file: File, options: UploadOptions = { pixelate: true }): Promise<string> {
   if (!file.type.startsWith("image/")) throw new Error("只能选图片文件");
   if (file.size > 8 * 1024 * 1024) throw new Error("图片超过 8 MB，先压缩一下再传");
 
   const source = await loadImage(file);
-  const w = "width" in source ? source.width : 0;
-  const h = "height" in source ? source.height : 0;
-  if (!w || !h) throw new Error("这张图打不开，换一张试试");
+  if (!source.width || !source.height) throw new Error("这张图打不开，换一张试试");
 
-  const side = Math.min(w, h);
-  const sx = (w - side) / 2;
-  const sy = (h - side) / 2;
-
-  const canvas = canvasOf(UPLOAD_EDGE);
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("这个浏览器不支持图片处理");
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = "high";
-  ctx.fillStyle = "#00000000";
-  ctx.clearRect(0, 0, UPLOAD_EDGE, UPLOAD_EDGE);
-  ctx.drawImage(source, sx, sy, side, side, 0, 0, UPLOAD_EDGE, UPLOAD_EDGE);
+  let png = "";
+  if (options.pixelate) {
+    png = drawAvatar(source, UPLOAD_EDGE, true);
+  } else {
+    for (const edge of CLEAR_FALLBACK) {
+      png = drawAvatar(source, edge, true);
+      if (png.length <= AVATAR_MAX_CHARS) break;
+    }
+  }
   if ("close" in source && typeof source.close === "function") source.close();
 
-  // Hard edges keep it looking like a skin rather than a blurry thumbnail.
-  const data = ctx.getImageData(0, 0, UPLOAD_EDGE, UPLOAD_EDGE);
-  ctx.putImageData(data, 0, 0);
-
-  const png = canvas.toDataURL("image/png");
-  if (png.length > AVATAR_MAX_CHARS) throw new Error("这张图压不成小块，换一张试试");
+  if (!png || png.length > AVATAR_MAX_CHARS) throw new Error("这张图细节太多，换一张试试");
   return png;
+}
+
+/** PNG 的边长，用来区分像素头和清晰头（清晰头 ≥ 32）。 */
+const edgeCache = new Map<string, number>();
+
+export function pngEdgeSize(png: string): number {
+  const hit = edgeCache.get(png);
+  if (hit !== undefined) return hit;
+  let edge = 0;
+  try {
+    const head = atob(png.slice(png.indexOf(",") + 1, png.indexOf(",") + 45));
+    const bytes = Array.from(head, (ch) => ch.charCodeAt(0));
+    edge = ((bytes[16] << 24) | (bytes[17] << 16) | (bytes[18] << 8) | bytes[19]) >>> 0;
+  } catch {
+    edge = 0;
+  }
+  edgeCache.set(png, edge);
+  return edge;
 }
 
 /** Which library id does this stored avatar correspond to, if any? */
