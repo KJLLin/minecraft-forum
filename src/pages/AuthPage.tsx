@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth, errorText } from "../state";
 import { Avatar } from "../components/Avatar";
-import { PixelIcon } from "../components/PixelIcon";
 import { Btn, Panel } from "../components/Bits";
 import { AVATAR_LIB } from "../lib/avatar-lib";
 
@@ -64,11 +63,6 @@ export function AuthPage() {
           <p className="auth-sub">
             取个 3-16 位的名字，再留一个邮箱——它只用来认领这个号，不验证、不发广告、也不出现在帖子里。头像可以直接从头像库挑一张，懒得挑就按名字分，进站后还能换，或传自己的图。
           </p>
-          <div className="auth-points">
-            <p className="auth-point"><PixelIcon name="diamond" size={16} />发帖、回复、被点赞都能涨经验</p>
-            <p className="auth-point"><PixelIcon name="book" size={16} />八个版块，从红石电路聊到今晚吃什么</p>
-            <p className="auth-point"><PixelIcon name="shield" size={16} />数据存在你自己的 D1 里，随时能搬走</p>
-          </div>
         </div>
 
         <Panel className="auth-card">
