@@ -20,6 +20,7 @@ export function ProfilePage() {
   const [bio, setBio] = useState("");
   const [signature, setSignature] = useState("");
   const [avatar, setAvatar] = useState("");
+  const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [checking, setChecking] = useState(false);
   const [pwOpen, setPwOpen] = useState(false);
@@ -64,13 +65,19 @@ export function ProfilePage() {
     setBio(u.bio ?? "");
     setSignature(u.signature ?? "");
     setAvatar(u.avatar ?? "");
+    setEmail("");
     setEditing(true);
   };
 
   const save = async () => {
     setBusy(true);
     try {
-      await api.updateMe({ bio: bio.trim(), signature: signature.trim(), avatar });
+      await api.updateMe({
+        bio: bio.trim(),
+        signature: signature.trim(),
+        avatar,
+        ...(u.email || !email.trim() ? {} : { email: email.trim() }),
+      });
       push("资料已保存");
       setEditing(false);
       window.location.reload();
@@ -256,6 +263,30 @@ export function ProfilePage() {
           </>
         }
       >
+        <div className="field">
+          <label htmlFor="email">邮箱</label>
+          {u.email ? (
+            <p className="profile-mail" style={{ marginTop: 0 }}>
+              {u.email}
+              <span className="profile-mail-note">已绑定，不可修改</span>
+            </p>
+          ) : (
+            <>
+              <input
+                id="email"
+                className="input"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                inputMode="email"
+                autoComplete="email"
+                placeholder="补一个邮箱"
+                maxLength={120}
+              />
+              <p className="field-hint">老账号可以补填一次，绑上就不能改。</p>
+            </>
+          )}
+        </div>
         <div className="field">
           <label>头像</label>
           <AvatarPicker name={u.username} value={avatar} onChange={setAvatar} />

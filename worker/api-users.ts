@@ -75,6 +75,17 @@ function mapSessionUser(row: Row): SessionUser {
   };
 }
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** 邮箱统一小写，注册和补填都走这一条规则。 */
+function normalizeEmail(value: unknown): string {
+  if (typeof value !== "string" || !value.trim()) throw new HttpError(400, "邮箱不能为空");
+  const email = value.trim().toLowerCase();
+  if (!EMAIL_RE.test(email)) throw new HttpError(400, "邮箱格式不正确，检查一下有没有打错");
+  if (email.length > 120) throw new HttpError(400, "邮箱最多 120 个字符");
+  return email;
+}
+
 export async function register(req: Request, env: Env) {
   rateLimit(`reg:${clientIp(req)}`, 5, 60 * 60_000);
   const body = await readJson<{ username?: string; password?: string; email?: string }>(req);
@@ -82,9 +93,7 @@ export async function register(req: Request, env: Env) {
   const password = str(body.password, "密码", 8, 72);
   // 注册必须留邮箱：唯一、大小写不敏感，只用来证明这个号是你的，不对外公开。
   if (!body.email || !String(body.email).trim()) throw new HttpError(400, "注册需要填一个邮箱");
-  const email = String(body.email).trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpError(400, "邮箱格式不正确，检查一下有没有打错");
-  if (email.length > 120) throw new HttpError(400, "邮箱最多 120 个字符");
+  const email = normalizeEmail(body.email);
 
   const exists = await env.DB.prepare("SELECT id FROM users WHERE username_lower = ?")
     .bind(username.toLowerCase())
@@ -154,11 +163,19 @@ export async function me(req: Request, env: Env, user: SessionUser | null) {
 
 export async function updateMe(req: Request, env: Env, user: SessionUser | null) {
   const me = requireUser(user);
-  const body = await readJson<{ bio?: string; signature?: string; avatar?: string }>(req);
+  const body = await readJson<{ bio?: string; signature?: string; avatar?: string; email?: string }>(req);
   const bio = body.bio === undefined ? null : str(body.bio, "简介", 0, 200);
   const signature = body.signature === undefined ? null : str(body.signature, "签名", 0, 120);
   const avatar = body.avatar === undefined ? null : validateAvatar(String(body.avatar));
-  if (bio === null && signature === null && avatar === null) throw new HttpError(400, "没有要保存的内容");
+  // 老账号（0004 之前注册的）可以补填一次邮箱，绑上就锁死，避免占用和互相抢号。
+  const email = body.email === undefined ? null : normalizeEmail(body.email);
+  if (email !== null) {
+    if (me.email) throw new HttpError(400, "这个号已经绑过邮箱了，不能改");
+    const taken = await env.DB.prepare("SELECT id FROM users WHERE email_lower = ?").bind(email).first();
+    if (taken) throw new HttpError(409, "这个邮箱已经注册过了");
+  }
+  if (bio === null && signature === null && avatar === null && email === null)
+    throw new HttpError(400, "没有要保存的内容");
   if (avatar !== null) rateLimit(`avatar:${me.id}`, 12, 60 * 60_000);
   const sets: string[] = [];
   const values: unknown[] = [];
@@ -173,6 +190,10 @@ export async function updateMe(req: Request, env: Env, user: SessionUser | null)
   if (avatar !== null) {
     sets.push("avatar = ?");
     values.push(avatar);
+  }
+  if (email !== null) {
+    sets.push("email = ?", "email_lower = ?");
+    values.push(email, email);
   }
   await env.DB.prepare(`UPDATE users SET ${sets.join(", ")} WHERE id = ?`).bind(...values, me.id).run();
   const row = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(me.id).first<Row>();
