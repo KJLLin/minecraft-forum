@@ -2,36 +2,17 @@ import type { AvatarStyle } from "./avatar-lib";
 
 /**
  * Avatars are stored as a PNG data URL, so this module is the only place that
- * knows how pixels become pictures. Both paths end at 16×16 or smaller: big
- * enough to see a face, small enough that a whole leaderboard still costs a few KB.
+ * knows how pixels become pictures. Library faces come straight from the game's
+ * own textures (already 8×8, already PNG); uploads are squared down to 16×16.
  */
 
 /** Upload target edge. Minecraft's own skin head is 8×8, but 16×16 keeps a photo readable. */
 export const UPLOAD_EDGE = 16;
 export const AVATAR_MAX_CHARS = 2400;
 
-const libCache = new Map<string, string>();
-/**
- * 头像库的脸是固定像素，编成 PNG 之后就不再变了。留一份在 localStorage 里，
- * 第二次打开省掉一次 canvas 栅格化，断网也能直接出图。
- */
-const LOCAL_KEY = "craftforum.avatar.v1.";
-
-function readLocal(id: string): string {
-  try {
-    const stored = localStorage.getItem(LOCAL_KEY + id);
-    return stored && stored.startsWith("data:image/png;base64,") ? stored : "";
-  } catch {
-    return "";
-  }
-}
-
-function writeLocal(id: string, png: string) {
-  try {
-    localStorage.setItem(LOCAL_KEY + id, png);
-  } catch {
-    // 隐私模式或配额满了：跳过缓存，下次照样能画出来。
-  }
+/** 库里的脸本身就是 8×8 PNG，直接拿来用，不再画一遍。 */
+export function libAvatarToPng(item: AvatarStyle): string {
+  return item.png;
 }
 
 function canvasOf(size: number) {
@@ -39,30 +20,6 @@ function canvasOf(size: number) {
   canvas.width = size;
   canvas.height = size;
   return canvas;
-}
-
-/** Rasterise one library face into a PNG data URL (memoised per id). */
-export function libAvatarToPng(item: AvatarStyle): string {
-  const cached = libCache.get(item.id) || readLocal(item.id);
-  if (cached) {
-    libCache.set(item.id, cached);
-    return cached;
-  }
-  const canvas = canvasOf(8);
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return "";
-  item.rows.forEach((row, y) => {
-    [...row].forEach((key, x) => {
-      const color = item.palette[key];
-      if (!color) return;
-      ctx.fillStyle = color;
-      ctx.fillRect(x, y, 1, 1);
-    });
-  });
-  const png = canvas.toDataURL("image/png");
-  libCache.set(item.id, png);
-  writeLocal(item.id, png);
-  return png;
 }
 
 function loadImage(file: File): Promise<ImageBitmap | HTMLImageElement> {

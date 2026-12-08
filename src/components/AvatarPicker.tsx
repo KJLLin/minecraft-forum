@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Avatar } from "./Avatar";
 import { Btn } from "./Bits";
 import { PixelIcon } from "./PixelIcon";
 import { AVATAR_LIB } from "../lib/avatar-lib";
-import { fileToAvatar, libAvatarToPng } from "../lib/avatar";
+import { fileToAvatar } from "../lib/avatar";
 
 interface Props {
   name: string;
@@ -18,16 +18,8 @@ interface Props {
  */
 export function AvatarPicker({ name, value, onChange }: Props) {
   const fileRef = useRef<HTMLInputElement>(null);
-  const [pngs, setPngs] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  // Rasterising needs a canvas, so it waits for the browser rather than running during render.
-  useEffect(() => {
-    const map: Record<string, string> = {};
-    for (const item of AVATAR_LIB) map[item.id] = libAvatarToPng(item);
-    setPngs(map);
-  }, []);
 
   const pickFile = async (file: File | undefined) => {
     if (!file) return;
@@ -44,7 +36,7 @@ export function AvatarPicker({ name, value, onChange }: Props) {
   };
 
   const onDefault = !value;
-  const libItem = AVATAR_LIB.find((item) => pngs[item.id] && pngs[item.id] === value);
+  const libItem = AVATAR_LIB.find((item) => item.png === value);
 
   return (
     <div className="avatar-picker">
@@ -52,13 +44,13 @@ export function AvatarPicker({ name, value, onChange }: Props) {
         <Avatar name={name} avatar={value || undefined} size={64} />
         <div className="avatar-current-meta">
           <p className="avatar-current-title">
-            {onDefault ? "按用户名生成" : libItem ? `${libItem.name} · 8×8` : "自定义头像"}
+            {onDefault ? "按用户名生成" : libItem ? `${libItem.name} · ${libItem.tag}` : "自定义头像"}
           </p>
           <p className="field-hint">
             {onDefault
               ? "同一个名字永远画出同一张脸"
               : libItem
-                ? "经典面孔，人人都能用"
+                ? "来自游戏原版贴图，像素一点没改"
                 : "已压成 16×16 的 PNG，存在你的账号里"}
           </p>
         </div>
@@ -66,23 +58,19 @@ export function AvatarPicker({ name, value, onChange }: Props) {
 
       <div className="avatar-lib" role="group" aria-label="头像库">
         {AVATAR_LIB.map((item) => {
-          const png = pngs[item.id];
-          const active = !!png && png === value;
+          const png = item.png;
+          const active = png === value;
           return (
             <button
               key={item.id}
               type="button"
               className={`avatar-slot ${active ? "is-on" : ""}`}
-              onClick={() => png && onChange(png)}
+              onClick={() => onChange(png)}
               aria-pressed={active}
               aria-label={item.name}
               title={item.name}
             >
-              {png ? (
-                <img src={png} width={32} height={32} alt="" draggable={false} />
-              ) : (
-                <span className="avatar-slot-skel" aria-hidden="true" />
-              )}
+              <img src={png} width={32} height={32} alt="" draggable={false} />
             </button>
           );
         })}

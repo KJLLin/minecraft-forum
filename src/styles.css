@@ -2826,7 +2826,7 @@ label {
 }
 .avatar-lib {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 6px;
 }
 .avatar-slot {
@@ -2868,5 +2868,5 @@ label {
 }
 
 @media (max-width: 520px) {
-  .avatar-lib { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .avatar-lib { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
