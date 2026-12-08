@@ -81,11 +81,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <header className="site-header">
         <div className="topbar container">
           <Link to="/" className="brand" aria-label="方块论坛首页">
-            <span className="brand-cube" aria-hidden="true">
-              <span className="cube-top" />
-              <span className="cube-left" />
-              <span className="cube-right" />
-            </span>
+            <span className="brand-block" aria-hidden="true" />
             <span className="brand-text">
               <span className="brand-cn">方块论坛</span>
               <span className="brand-en">CRAFTFORUM</span>

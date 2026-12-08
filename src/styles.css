@@ -531,36 +531,23 @@ input, textarea, select {
   color: var(--ink);
 }
 
-.brand-cube {
-  position: relative;
-  width: 34px;
-  height: 34px;
-  transform-style: preserve-3d;
-  transform: rotateX(-24deg) rotateY(38deg);
+.brand-block {
+  width: 32px;
+  height: 32px;
   flex: none;
-  filter: drop-shadow(3px 5px 0 rgba(0, 0, 0, 0.35));
-}
-.brand-cube span {
-  position: absolute;
-  width: 34px;
-  height: 34px;
   background-image: url("/textures/grass_side.png");
-  background-size: 17px;
+  background-size: 32px 32px;
+  background-repeat: no-repeat;
+  background-position: 0 0;
   image-rendering: pixelated;
-  border: 1px solid rgba(0, 0, 0, 0.35);
-  backface-visibility: hidden;
+  /* 一块平平的草方块：两像素硬描边 + 右下硬阴影，没有圆角和渐变。 */
+  box-shadow:
+    0 0 0 2px rgba(8, 12, 20, 0.5),
+    3px 4px 0 rgba(0, 0, 0, 0.28);
+  transition: transform 120ms var(--ease-out);
 }
-.brand-cube .cube-top {
-  background-image: url("/textures/grass_top.png");
-  transform: rotateX(90deg) translateZ(17px);
-}
-.brand-cube .cube-left {
-  transform: rotateY(-90deg) translateZ(17px);
-  filter: brightness(0.72);
-}
-.brand-cube .cube-right {
-  transform: translateZ(17px);
-  filter: brightness(0.8);
+.brand:hover .brand-block {
+  transform: translateY(-1px);
 }
 
 /* Pre-rendered isometric block items (see tools/gen-block-icons.py). */
