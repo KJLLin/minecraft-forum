@@ -4,6 +4,7 @@ import { useAuth, errorText } from "../state";
 import { Avatar } from "../components/Avatar";
 import { PixelIcon } from "../components/PixelIcon";
 import { Btn, Panel } from "../components/Bits";
+import { AVATAR_LIB } from "../lib/avatar-lib";
 
 export function AuthPage() {
   const [params] = useSearchParams();
@@ -13,6 +14,9 @@ export function AuthPage() {
   const [tab, setTab] = useState<"login" | "register">(mode);
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
+  /** 注册时挑的库头像；空字符串表示不挑，按用户名分配。 */
+  const [avatar, setAvatar] = useState("");
+  const [showLib, setShowLib] = useState(false);
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
   const [confirm, setConfirm] = useState("");
@@ -41,7 +45,7 @@ export function AuthPage() {
     setBusy(true);
     try {
       if (tab === "login") await login(username.trim(), password);
-      else await register(username.trim(), password, email.trim());
+      else await register(username.trim(), password, email.trim(), avatar || undefined);
       // The effect above handles the redirect once auth state lands.
     } catch (err) {
       setError(errorText(err));
@@ -78,12 +82,57 @@ export function AuthPage() {
           </div>
 
           <div className="auth-preview">
-            <Avatar name={username || "steve"} size={44} />
+            <Avatar name={username || "steve"} avatar={avatar || undefined} size={44} />
             <div>
               <p className="name">{username || "你的方块头"}</p>
-              <p className="hint">输入用户名，头像会实时分配</p>
+              <p className="hint">{avatar ? "用你挑的这张，想换随时换" : "输入用户名，头像会实时分配"}</p>
             </div>
           </div>
+
+          {tab === "register" && (
+            <div className="auth-avatar">
+              <div className="auth-avatar-head">
+                <label>头像</label>
+                <button
+                  type="button"
+                  className="auth-avatar-toggle"
+                  onClick={() => setShowLib((v) => !v)}
+                  aria-expanded={showLib}
+                >
+                  {showLib ? "收起" : "从头像库挑一张"}
+                </button>
+              </div>
+              {showLib && (
+                <>
+                  <div className="avatar-lib auth-lib" role="group" aria-label="头像库">
+                    {AVATAR_LIB.map((item) => {
+                      const active = avatar === item.png;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          className={`avatar-slot ${active ? "is-on" : ""}`}
+                          onClick={() => setAvatar(item.png)}
+                          aria-pressed={active}
+                          aria-label={item.name}
+                          title={item.name}
+                        >
+                          <img src={item.png} alt="" width={28} height={28} draggable={false} />
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <button
+                    type="button"
+                    className={`auth-avatar-reset ${avatar ? "" : "is-on"}`}
+                    onClick={() => setAvatar("")}
+                  >
+                    不挑了，按用户名分配
+                  </button>
+                </>
+              )}
+            </div>
+          )}
 
           {error && <div className="form-error">{error}</div>}
 

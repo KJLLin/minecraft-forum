@@ -63,7 +63,7 @@ interface AuthCtx {
   unread: number;
   ready: boolean;
   login: (username: string, password: string) => Promise<void>;
-  register: (username: string, password: string, email: string) => Promise<void>;
+  register: (username: string, password: string, email: string, avatar?: string) => Promise<void>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
   checkin: () => Promise<void>;
@@ -142,8 +142,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const register = useCallback(
-    async (username: string, password: string, email: string) => {
-      const { user: next } = await api.register(username, password, email);
+    async (username: string, password: string, email: string, avatar?: string) => {
+      const { user: next } = await api.register(username, password, email, avatar);
       applyUser(next, null);
       push("注册成功，开始挖矿吧", "success", "先发一帖认识大家");
       void refresh();

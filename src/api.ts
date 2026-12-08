@@ -115,8 +115,8 @@ export interface ProfileView {
 
 export const api = {
   me: () => get<{ user: UserDTO | null; unread: number }>("/me"),
-  register: (username: string, password: string, email: string) =>
-    post<{ user: UserDTO }>("/auth/register", { username, password, email }),
+  register: (username: string, password: string, email: string, avatar?: string) =>
+    post<{ user: UserDTO }>("/auth/register", { username, password, email, avatar }),
   login: (username: string, password: string) => post<{ user: UserDTO }>("/auth/login", { username, password }),
   logout: () => post<{ ok: true }>("/auth/logout"),
   checkin: () => post<{ gain: number; streak: number; xp: number; level: number; rank: string; percent: number }>("/me/checkin"),

@@ -89,9 +89,11 @@ function normalizeEmail(value: unknown): string {
 
 export async function register(req: Request, env: Env) {
   rateLimit(`reg:${clientIp(req)}`, 5, 60 * 60_000);
-  const body = await readJson<{ username?: string; password?: string; email?: string }>(req);
+  const body = await readJson<{ username?: string; password?: string; email?: string; avatar?: string }>(req);
   const username = validateUsername(str(body.username, "用户名", 3, 16));
   const password = str(body.password, "密码", 8, 72);
+  // 注册时就能挑一张库里的脸；不挑就留空，前端按用户名分配。
+  const avatar = body.avatar === undefined ? "" : validateAvatar(String(body.avatar));
   // 注册必须留邮箱：唯一、大小写不敏感，只用来证明这个号是你的，不对外公开。
   if (!body.email || !String(body.email).trim()) throw new HttpError(400, "注册需要填一个邮箱");
   const email = normalizeEmail(body.email);
@@ -110,10 +112,10 @@ export async function register(req: Request, env: Env) {
   // 第一个注册的账号自动成为管理员，避免新部署的站点无人可管理
   const first = !(await env.DB.prepare("SELECT id FROM users LIMIT 1").first());
   const inserted = await env.DB.prepare(
-    `INSERT INTO users (username, username_lower, email, email_lower, password_hash, salt, role, created_at, last_seen_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO users (username, username_lower, email, email_lower, password_hash, salt, role, avatar, created_at, last_seen_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   )
-    .bind(username, username.toLowerCase(), email, email, hash, salt, first ? "admin" : "user", now, now)
+    .bind(username, username.toLowerCase(), email, email, hash, salt, first ? "admin" : "user", avatar, now, now)
     .run();
   const id = Number(inserted.meta.last_row_id);
   const row = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(id).first<Row>();
