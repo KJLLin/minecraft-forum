@@ -12,6 +12,7 @@ export function AuthPage() {
   const mode = params.get("mode") === "register" ? "register" : "login";
   const [tab, setTab] = useState<"login" | "register">(mode);
   const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
   const [confirm, setConfirm] = useState("");
@@ -31,12 +32,16 @@ export function AuthPage() {
     e.preventDefault();
     setError(null);
     if (username.trim().length < 3) return setError("用户名至少 3 个字符");
+    if (username.trim().length > 16) return setError("用户名最多 16 个字符");
     if (password.length < 8 && tab === "register") return setError("密码至少 8 位");
+    if (tab === "register" && !email.trim()) return setError("注册要填一个邮箱");
+    if (tab === "register" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
+      return setError("邮箱格式不对，检查一下 @ 和后缀");
     if (tab === "register" && password !== confirm) return setError("两次输入的密码不一样");
     setBusy(true);
     try {
       if (tab === "login") await login(username.trim(), password);
-      else await register(username.trim(), password);
+      else await register(username.trim(), password, email.trim());
       // The effect above handles the redirect once auth state lands.
     } catch (err) {
       setError(errorText(err));
@@ -53,7 +58,7 @@ export function AuthPage() {
             一个用户名，<br />一身自己的皮肤。
           </h1>
           <p className="auth-sub">
-            方块论坛不需要邮箱验证，也不绑定手机。取个 3-16 位的名字，先按它给你画一个方块头；进站后还能换头像库里的脸，或传自己的图。
+            取个 3-16 位的名字，再留一个邮箱——它只用来认领这个号，不验证、不发广告、也不出现在帖子里。注册完先按名字给你画个方块头，进站后还能换头像库里的脸，或传自己的图。
           </p>
           <div className="auth-points">
             <p className="auth-point"><PixelIcon name="diamond" size={16} />发帖、回复、被点赞都能涨经验</p>
@@ -82,7 +87,8 @@ export function AuthPage() {
 
           {error && <div className="form-error">{error}</div>}
 
-          <form onSubmit={submit}>
+          {/* noValidate：错误一律走下面那行中文提示，不弹浏览器自带的英文气泡 */}
+          <form onSubmit={submit} noValidate>
             <div className="field">
               <label htmlFor="username">用户名</label>
               <input
@@ -99,6 +105,30 @@ export function AuthPage() {
                 required
               />
             </div>
+            {tab === "register" && (
+              <div className="field">
+                <label htmlFor="email">邮箱</label>
+                <input
+                  id="email"
+                  className="input"
+                  type="email"
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (error) setError(null);
+                  }}
+                  inputMode="email"
+                  autoComplete="email"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  maxLength={120}
+                  placeholder="you@example.com"
+                  required
+                />
+                <p className="field-hint">一个邮箱只能注册一个号，别人看不到它。</p>
+              </div>
+            )}
             <div className="field">
               <label htmlFor="password">密码</label>
               <div className="input-wrap">

@@ -11,6 +11,8 @@ export interface UserDTO {
   bio: string;
   signature: string;
   avatar?: string;
+  /** 仅本人可见，不在公开资料里返回。 */
+  email?: string;
   joinedAt: string;
   status: "active" | "muted" | "banned";
   streak?: number;

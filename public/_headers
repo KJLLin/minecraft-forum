@@ -22,6 +22,10 @@
 /ui/*
   Cache-Control: public, max-age=604800
 
+# The service worker must revalidate, otherwise a broken version sticks around.
+/sw.js
+  Cache-Control: no-cache
+
 # The shell must revalidate or a deploy would never reach returning visitors.
 /index.html
   Cache-Control: no-cache

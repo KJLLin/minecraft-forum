@@ -11,6 +11,28 @@ export const UPLOAD_EDGE = 16;
 export const AVATAR_MAX_CHARS = 2400;
 
 const libCache = new Map<string, string>();
+/**
+ * 头像库的脸是固定像素，编成 PNG 之后就不再变了。留一份在 localStorage 里，
+ * 第二次打开省掉一次 canvas 栅格化，断网也能直接出图。
+ */
+const LOCAL_KEY = "craftforum.avatar.v1.";
+
+function readLocal(id: string): string {
+  try {
+    const stored = localStorage.getItem(LOCAL_KEY + id);
+    return stored && stored.startsWith("data:image/png;base64,") ? stored : "";
+  } catch {
+    return "";
+  }
+}
+
+function writeLocal(id: string, png: string) {
+  try {
+    localStorage.setItem(LOCAL_KEY + id, png);
+  } catch {
+    // 隐私模式或配额满了：跳过缓存，下次照样能画出来。
+  }
+}
 
 function canvasOf(size: number) {
   const canvas = document.createElement("canvas");
@@ -21,8 +43,11 @@ function canvasOf(size: number) {
 
 /** Rasterise one library face into a PNG data URL (memoised per id). */
 export function libAvatarToPng(item: AvatarStyle): string {
-  const cached = libCache.get(item.id);
-  if (cached) return cached;
+  const cached = libCache.get(item.id) || readLocal(item.id);
+  if (cached) {
+    libCache.set(item.id, cached);
+    return cached;
+  }
   const canvas = canvasOf(8);
   const ctx = canvas.getContext("2d");
   if (!ctx) return "";
@@ -36,6 +61,7 @@ export function libAvatarToPng(item: AvatarStyle): string {
   });
   const png = canvas.toDataURL("image/png");
   libCache.set(item.id, png);
+  writeLocal(item.id, png);
   return png;
 }
 

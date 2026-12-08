@@ -50,8 +50,9 @@ function validateAvatar(raw: string): string {
 }
 
 function authResponse(user: Row, token: string, secure: boolean) {
+  const fresh = mapSessionUser(user);
   return json(
-    { user: userOf(mapSessionUser(user)) },
+    { user: userOf(fresh, { email: fresh.email }) },
     200,
     { "set-cookie": sessionCookie(token, THIRTY_DAYS, secure) },
   );
@@ -66,6 +67,7 @@ function mapSessionUser(row: Row): SessionUser {
     bio: String(row.bio ?? ""),
     signature: String(row.signature ?? ""),
     avatar: String(row.avatar ?? ""),
+    email: String(row.email ?? ""),
     status: row.status ?? "active",
     createdAt: String(row.created_at ?? ""),
     streak: Number(row.streak ?? 0),
@@ -78,13 +80,19 @@ export async function register(req: Request, env: Env) {
   const body = await readJson<{ username?: string; password?: string; email?: string }>(req);
   const username = validateUsername(str(body.username, "用户名", 3, 16));
   const password = str(body.password, "密码", 8, 72);
-  const email = body.email ? str(body.email, "邮箱", 5, 120) : null;
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpError(400, "邮箱格式不正确");
+  // 注册必须留邮箱：唯一、大小写不敏感，只用来证明这个号是你的，不对外公开。
+  if (!body.email || !String(body.email).trim()) throw new HttpError(400, "注册需要填一个邮箱");
+  const email = String(body.email).trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpError(400, "邮箱格式不正确，检查一下有没有打错");
+  if (email.length > 120) throw new HttpError(400, "邮箱最多 120 个字符");
 
   const exists = await env.DB.prepare("SELECT id FROM users WHERE username_lower = ?")
     .bind(username.toLowerCase())
     .first();
   if (exists) throw new HttpError(409, "这个用户名已经被占用了");
+
+  const taken = await env.DB.prepare("SELECT id FROM users WHERE email_lower = ?").bind(email).first();
+  if (taken) throw new HttpError(409, "这个邮箱已经注册过了，换个邮箱或直接登录");
 
   const salt = newSalt();
   const hash = await hashPassword(password, salt);
@@ -92,10 +100,10 @@ export async function register(req: Request, env: Env) {
   // 第一个注册的账号自动成为管理员，避免新部署的站点无人可管理
   const first = !(await env.DB.prepare("SELECT id FROM users LIMIT 1").first());
   const inserted = await env.DB.prepare(
-    `INSERT INTO users (username, username_lower, email, password_hash, salt, role, created_at, last_seen_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO users (username, username_lower, email, email_lower, password_hash, salt, role, created_at, last_seen_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   )
-    .bind(username, username.toLowerCase(), email, hash, salt, first ? "admin" : "user", now, now)
+    .bind(username, username.toLowerCase(), email, email, hash, salt, first ? "admin" : "user", now, now)
     .run();
   const id = Number(inserted.meta.last_row_id);
   const row = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(id).first<Row>();
@@ -139,7 +147,7 @@ export async function me(req: Request, env: Env, user: SessionUser | null) {
     .bind(user.id)
     .first<{ n: number }>();
   return json({
-    user: userOf(user, { checkedInToday: user.lastCheckin === shanghaiDate() }),
+    user: userOf(user, { checkedInToday: user.lastCheckin === shanghaiDate(), email: user.email }),
     unread: Number(unread?.n ?? 0),
   });
 }
@@ -168,7 +176,8 @@ export async function updateMe(req: Request, env: Env, user: SessionUser | null)
   }
   await env.DB.prepare(`UPDATE users SET ${sets.join(", ")} WHERE id = ?`).bind(...values, me.id).run();
   const row = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(me.id).first<Row>();
-  return json({ user: userOf(mapSessionUser(row!)) });
+  const fresh = mapSessionUser(row!);
+  return json({ user: userOf(fresh, { email: fresh.email }) });
 }
 
 export async function changePassword(req: Request, env: Env, user: SessionUser | null) {
@@ -252,10 +261,13 @@ export async function profile(req: Request, env: Env, viewer: SessionUser | null
       .all<Row>(),
   ]);
   const p = progressOf(Number(row.xp));
-  const userView = userOf(mapSessionUser(row), {
+  const self = mapSessionUser(row);
+  const isSelf = !!viewer && viewer.id === id;
+  const userView = userOf(self, {
     threadCount: Number(threads?.n ?? 0),
     postCount: Number(posts?.n ?? 0),
     likesReceived: Number(likesReceived?.n ?? 0),
+    ...(isSelf ? { email: self.email } : {}),
   });
   return json({
     user: userView,
@@ -269,7 +281,7 @@ export async function profile(req: Request, env: Env, viewer: SessionUser | null
       threadId: Number(r.thread_id),
       threadTitle: String(r.thread_title),
     })),
-    isSelf: !!viewer && viewer.id === id,
+    isSelf,
   });
 }
 

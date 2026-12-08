@@ -19,9 +19,10 @@
 
 **账号**
 
-- 用户名 + 密码注册登录，不绑邮箱、不绑手机（邮箱可选）；全新部署时**第一个注册的账号自动成为管理员**
+- 用户名 + 密码注册登录，**注册必须填邮箱**（大小写不敏感、一号一邮箱，只在个人页自己可见，不对外暴露、不发验证邮件）；全新部署时**第一个注册的账号自动成为管理员**
 - 头像：默认按用户名哈希生成 8×8 方块头（带发型 / 眼镜 / 胡子变体）；也可以在个人页从 14 个内置像素脸里挑一个，或上传自己的图
 - 头像以 PNG 存在数据库里（`users.avatar`），库里的脸是 8×8、上传图压成 16×16，一张 200–600 字节，整个排行榜都带着头像也不心疼带宽
+- 图片资源本地缓存：一旦访问过，贴图、方块图标、九宫格、字体和 JS 都会进浏览器的 Cache Storage，断网再打开外壳还是完整的（帖子数据不缓存，会老实提示「网络连不上」）；14 张库头像第一次用过就写进 localStorage，第二次渲染连 canvas 都不用建
 - 30 天会话，HttpOnly Cookie，Session Token 只存哈希
 - 个人资料：简介、签名档、修改密码、每日签到
 - 在线状态：每次请求按 5 分钟节流写 `last_seen_at`，首页显示「在线 / 玩家总数」
@@ -197,7 +198,8 @@ npx wrangler d1 execute DB --remote --command "DELETE FROM users WHERE username 
 - 所有写接口校验 `Origin`，防 CSRF；HTML 走 DOMPurify；SQL 全部参数化。
 - 响应头在 `public/_headers`：CSP（`default-src 'self'`，脚本只允许同源）、`X-Frame-Options: DENY`、`nosniff`、`Referrer-Policy`、`Permissions-Policy`、HSTS；字体与贴图长缓存。
 - 注册、登录、发帖、回复、点赞、举报都有内存级频率限制。它是单 isolate 内的近似限流，不是分布式限流，别拿它当抗 DDoS。
-- 没有邮箱验证、找回密码、图片上传。图片请在正文里用外链 Markdown；想支持上传得接 R2 或图床。
+- 注册要邮箱，但**没有**发信、验证、找回密码——邮箱只是一个认领凭证和去重用的唯一键。
+- 正文图片请用外链 Markdown；想支持上传得接 R2 或图床。
 - 免费版参考：Workers 每天 10 万请求、单次 10 ms CPU；D1 5 GB 存储、每天有读/写行数上限。具体额度以 Cloudflare 后台为准。
 
 ## 目录
@@ -208,6 +210,7 @@ migrations/0002_bookmarks.sql 收藏夹表
 seed.sql                     演示数据（8 人 / 10 帖 / 18 回复 / 30 赞 / 6 收藏）
 shared/                      前后端共用的类型与经验规则（含单测）
 worker/                      Worker 路由、认证、帖子、用户、管理 API、RSS/Sitemap
+public/sw.js                 Service Worker：静态资源 cache-first、页面 network-first
 public/_headers              安全响应头与静态资源缓存策略
 public/robots.txt            robots（实际由 Worker 动态补全 Sitemap 域名）
 src/                         React 前端：页面、组件、样式

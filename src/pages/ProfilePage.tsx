@@ -122,6 +122,13 @@ export function ProfilePage() {
               <span><b>{u.streak ?? 0}</b> 连续签到</span>
               <span style={{ alignSelf: "center" }}>加入于 {shortDate(u.joinedAt)}</span>
             </div>
+            {data.isSelf && u.email && (
+              <p className="profile-mail">
+                <span className="profile-mail-tag">邮箱</span>
+                {u.email}
+                <span className="profile-mail-note">只有你自己看得到</span>
+              </p>
+            )}
           </div>
           {data.isSelf && (
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>

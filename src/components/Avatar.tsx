@@ -44,6 +44,7 @@ export function Avatar({ name, avatar, size = 32, className, title }: Props) {
         height={size}
         alt={title ?? `${name} 的头像`}
         draggable={false}
+        decoding="async"
       />
     );
   }

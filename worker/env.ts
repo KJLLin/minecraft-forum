@@ -11,6 +11,8 @@ export interface SessionUser {
   bio: string;
   signature: string;
   avatar: string;
+  /** 只在本人视角（/me、自己的个人页）下发，公开资料里没有。 */
+  email: string;
   status: "active" | "muted" | "banned";
   createdAt: string;
   streak: number;
