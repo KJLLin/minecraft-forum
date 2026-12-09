@@ -7,7 +7,7 @@
  */
 const VERSION = "1";
 const CACHE = `craftforum-${VERSION}`;
-const STATIC_PREFIXES = ["/assets/", "/textures/", "/blocks/", "/ui/", "/icons/", "/fonts/"];
+const STATIC_PREFIXES = ["/assets/", "/textures/", "/blocks/", "/ui/", "/icons/", "/fonts/", "/avatars/"];
 
 /** 从首页 HTML 里把这一版真正用到的脚本、样式、字体、贴图找出来，成套缓存。 */
 async function precacheShell(cache) {

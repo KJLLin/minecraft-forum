@@ -17,13 +17,13 @@ function hash(str: string) {
  */
 const PLAYER_FACES = AVATAR_LIB.filter((item) => item.tag === "默认皮肤");
 
-/** 库里的图一律硬边放大，哪怕它是 64×64 的工作台——那是一张方块贴图，不该被抹平。 */
-const LIB_PNGS = new Set(AVATAR_LIB.map((item) => item.png));
+/** 库里的图是 1080 的原图，展示尺寸只有几十像素，得走平滑缩放才不会缩出噪点。 */
+const LIB_SRCS = new Set(AVATAR_LIB.map((item) => item.src));
 const smoothCache = new Map<string, boolean>();
 function isSmooth(src: string): boolean {
   const cached = smoothCache.get(src);
   if (cached !== undefined) return cached;
-  const smooth = !LIB_PNGS.has(src) && pngEdgeSize(src) >= 24;
+  const smooth = LIB_SRCS.has(src) || pngEdgeSize(src) >= 24;
   if (smoothCache.size > 400) smoothCache.clear();
   smoothCache.set(src, smooth);
   return smooth;
@@ -31,7 +31,7 @@ function isSmooth(src: string): boolean {
 
 function defaultAvatar(name: string): string {
   const seed = hash(name.toLowerCase() || "steve");
-  return (PLAYER_FACES[seed % PLAYER_FACES.length] ?? AVATAR_LIB[0]).png;
+  return (PLAYER_FACES[seed % PLAYER_FACES.length] ?? AVATAR_LIB[0]).src;
 }
 
 interface Props {
@@ -49,7 +49,7 @@ interface Props {
  */
 export function Avatar({ name, avatar, size = 32, className, title }: Props) {
   const src = avatar || defaultAvatar(name);
-  // 只有用户自己传的清晰图才平滑缩放；像素头和库里的贴图都保留硬边。
+  // 库图（1080 原图）和用户传的清晰图平滑缩放；像素图保留硬边。
   const smooth = isSmooth(src);
   return (
     <img

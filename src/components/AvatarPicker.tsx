@@ -50,7 +50,7 @@ export function AvatarPicker({ name, value, onChange }: Props) {
   };
 
   const onDefault = !value;
-  const libItem = AVATAR_LIB.find((item) => item.png === value);
+  const libItem = AVATAR_LIB.find((item) => item.src === value);
   const edge = value && !libItem ? pngEdgeSize(value) : 0;
   /** 像素/清晰两档只对「自己传的图」有意义，库里的图是死的，不用给开关。 */
   const isCustom = !!value && !libItem;
@@ -71,7 +71,7 @@ export function AvatarPicker({ name, value, onChange }: Props) {
             {onDefault
               ? "同一个名字永远分到同一张脸"
               : libItem
-                ? "来自游戏原版贴图，像素一点没改"
+                ? "原图直接放着，1080×1080 没重编码"
                 : edge >= 24
                   ? "保留照片细节，显示时平滑缩放"
                   : `已压成 ${edge}×${edge} 的 PNG，存在你的账号里`}
@@ -81,19 +81,19 @@ export function AvatarPicker({ name, value, onChange }: Props) {
 
       <div className="avatar-lib" role="group" aria-label="头像库">
         {AVATAR_LIB.map((item) => {
-          const png = item.png;
-          const active = png === value;
+          const src = item.src;
+          const active = src === value;
           return (
             <button
               key={item.id}
               type="button"
               className={`avatar-slot ${active ? "is-on" : ""}`}
-              onClick={() => onChange(png)}
+              onClick={() => onChange(src)}
               aria-pressed={active}
               aria-label={item.name}
               title={item.name}
             >
-              <img src={png} width={32} height={32} alt="" draggable={false} />
+              <img src={src} width={32} height={32} alt="" draggable={false} />
             </button>
           );
         })}

@@ -100,18 +100,18 @@ export function AuthPage() {
                 <>
                   <div className="avatar-lib auth-lib" role="group" aria-label="头像库">
                     {AVATAR_LIB.map((item) => {
-                      const active = avatar === item.png;
+                      const active = avatar === item.src;
                       return (
                         <button
                           key={item.id}
                           type="button"
                           className={`avatar-slot ${active ? "is-on" : ""}`}
-                          onClick={() => setAvatar(item.png)}
+                          onClick={() => setAvatar(item.src)}
                           aria-pressed={active}
                           aria-label={item.name}
                           title={item.name}
                         >
-                          <img src={item.png} alt="" width={28} height={28} draggable={false} />
+                          <img src={item.src} alt="" width={28} height={28} draggable={false} />
                         </button>
                       );
                     })}

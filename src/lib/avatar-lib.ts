@@ -1,10 +1,9 @@
 /**
- * 内置头像库：九张原版贴图，统一按 64×64 存。
- * 头脸在皮肤里本来是 8×8，工作台那张原图的网格更细（约 64 格），
- * 因此一律放成 64×64，像素原样、不做任何重绘——缩小时也不会糊。
+ * 内置头像库：九张原图，放在 public/avatars/ 下，1080×1080 的 WebP，
+ * 一个字节都没重编码——上传的那批图直接就是这个样子。
+ * 库里只存路径（/avatars/xxx.webp），不把图摊进 JS bundle。
  *
  * 贴图版权归 Mojang，仅用于这个非商业粉丝站点的头像选择器。
- * 数据以 PNG data URL 内联，存进数据库时不用再算一次。
  */
 export interface AvatarStyle {
   /** Stable id, also the localStorage cache key. */
@@ -12,18 +11,18 @@ export interface AvatarStyle {
   name: string;
   /** 分组标签，选择器里用来分「默认皮肤 / 怪物 / 动物 / 方块」。 */
   tag: string;
-  /** 64×64 PNG data URL，像素原样。 */
-  png: string;
+  /** 头像文件路径，直接给 <img src> 用。 */
+  src: string;
 }
 
 export const AVATAR_LIB: AvatarStyle[] = [
-  { id: "green", name: "绿眼", tag: "默认皮肤", png: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAA/klEQVR42u3YvwpBcRTA8XuFohgNijyDAYOIyeAFMFk8BQaPwGIz4RVMSih/stqkDIqRMsoLnDuc+t3uVd8znvv79+mefr/7u/Z62LWk+LzeYj4aj6naa0M7fsD68wAAAAAAbyOo7WBqv+cNAAAAAAAAAAAAAADg/X3A6ft+MJ37aqH9VoMSAgAAAAAXzgGn//Gb80MWTxJifnFvqiauJWdi/tt+yusZ9SghAAAAADAf9rhTFx9kUmm5gx2S9+nDTjVxMVdQtb/eLpQQAAAAALhwH9B2WK72Yj4cMTNOtZynhAAAAADAx+dApZQV89vjSTWOdr+nhAAAAADAlfgB2Nwuzj2hrY8AAAAASUVORK5CYII=" },
-  { id: "rose", name: "粉发", tag: "默认皮肤", png: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAA1UlEQVR42u3awQ2CMBSA4T4wGA4O4F1vJrqAO3BwFh0A3MYDOziBiQvIClyFssDroQlPbPK/42tC+jUvr5Qin6Z2KUfmEg8AAAAAWDZW/zYhyXN9wGeUEAAAAAAkuA8E+3og/DDoK10WlBAAAAAAWLRpJ+rA149qvrs3phPaXm9qvizWlBAAAAAAGOwDsfcDm8PRdEL9+0UJAQAAAMDvIvq70LN9qPlzdZnlOafdPrDUQgkBAAAAAOcBSggAAAAAFj4PxPbp2Hvi0Hu/CP8LAQAAAIBBTGSxHpuZsCL4AAAAAElFTkSuQmCC" },
-  { id: "sheep", name: "羊", tag: "动物", png: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAA1ElEQVR42u3YMQrCMBTG8UYKQc9RN5csHsBN3N26ewhHD+Hu5l7cPICzS1Bw1QNEyeYFvgyFFKn9v/ErNPmRB6+p8d4Xfa5R0fMCAAAAAAAAAAAAAOB3VaYe3M5HmdvJuNMNxfdH5tPFmhYCAAAAgPxlUv+FnHMyDyHIvNnvWi282mz1hoyReWqftBAAAAAAdDMHuA/QQgAAABj2HLDWyvx6Oujv+2reauHmfpH5bFnr+RAjLQQAAAAA+avM9aLH88UJAAAAAMAf3Qc4AQAAAAAYBOAL/xst5xIvQSIAAAAASUVORK5CYII=" },
-  { id: "table", name: "工作台", tag: "方块", png: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAADlklEQVR42u1azU4TURT+zumoJMS6MPEZSMMrFBJj2LIsYJDQhEDUvaauYc/KshGx4cfoExhCQvsKlfQ1NCEKtOe4mB8udKbTTplpB+emac7c6XTOz3fOd+6doWdPJ5HmwUj5yAzIDMgMSPmwfGdrm4sggRrmkSxXvroHsrc+J4ASSJ0pT/adDJUZWNk5dm6l8mXr5Q2FSATWSmV/kAgoBx2SQlzBnETwZKgs5q0oTJmhITQC4LHKABDyxsUV6aNJgEnxuH3ugSSOke+ckwKES8If64k9+eDvL8saPAeux0R+7X3VDvHem/lYfbz9et6FEJffVZ1s3Cp5+CH18V0IGFR1xFXGQL9v5AMiQGKjhRTiGskQAKwQgpCNSwC3ZVYTuM5Zb/RzoSiL4VlyMtzf19S7G81fnW+/dSJ70Ggl5vel4pQtrOycMCTVRCb/aSshpCD1J5AOWRFqthr3YhVWmJ9g/RxNBiujn9deSHCxz+nlUrHQPX9UPxNiQBZmepwFgNJsoVsn3xzbXZ/z5FW31wiPgFB04AXRnFCCEIqJa5MzgDR6ZSAdiyS+5wuaKDmQqAHDKBEEIY4HWlY0HB80znyMd3ubgLPXM19PWx0WgM10okhwsO40dAxAKFwPIZDDkTwqCIkhiEnArOJfpvxYXWnYnIkGIVkqTnerclhv2t4tzU7nRHyY2PXXog9Vy2G9lRiEuNvHpNfdf7f2XUwsd0UXSfIAJ/en976ViGVpkrUS6byXFZQDvVCkfNRourWfAREwSMRZqfFRoyld6kqHOefI306bArZ3IpxvlmglMRIPkIh7oZDnWjbA7vO3nvYA2mReDqFeu59ZDoz3iJIDrLIwU7C5wtzu9XqBpWJB6XbR/F7/eYWc+4Mpvw63lVQOgOG/3+91yD6dQkcJ5DmISWVkEIq2v3CrFxrHHOi95kp0RRbCA6ZaTH1GJtF9oTh6oWTXxCHLQglSsYebY4rAuD8fWK2egNL8fCA0bveUiaFsU5Kza0BC8lBJkjE4J1A2dj2U7faR0e7XgNpWyRYuKF+u7Ngm7W48T8apSlz++MOW943HrMsfDvsvo6mBFgd1/CnPAXdM6O/apv3iCL+q7Hkd6KeNuTtXpVw9ZhUh5HKobS67eJKhDDDeJBEljhn66BADaMsA3V7fOhmg0nECmBXs+Bs8knBSm/zlNlGRXjW42f9w8GEK1sQ8nhSe7UpkBmQGpHz8AyvyeP97h6lKAAAAAElFTkSuQmCC" },
-  { id: "ore", name: "钻石矿", tag: "方块", png: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAABXklEQVR42u2aIQ7CQBBFWwK6Hk5Ab8AhMBgMBsNVegcMBoPBcIjeoCgk+J4AXDNNOukfdgoL+aM2Dbvkh/d3/2xJi6JIPCrLss7ndV13fkY+t64pa5T8eFHAt2tsZc6rEM8gPiFCFODpAYS5+2LXjGfl3sQ6sv5js23Gz9uk97uIEAUEViqzkJVXL46JEAXEcg5Yc5Hmk+nx8PaaRIgCYs9C2n6PeECub51LhChgKA8gvanGq8w5mjcQpuU61rOCCFGAZz8wRCEeI0IUEEsWQnpZ6z59Xa46n88vZ/4CFPC354DmJa2Q+yLtTpYIUYDnOYBkmCpfN+O8OnVPBnqA1vpAXuL7AQr4tAe0vC5ZRBJ9SM+t5SU5lwhRwFAeCOl3kX5AlpaX5FztfokIUUCoB6z7dItXIMdLdmWmh/qBst9vRIgCYuyJvc4QJKcRIQrwzEJe/2VA7v75foACIqkXRFyNFAR32lkAAAAASUVORK5CYII=" },
-  { id: "steve", name: "史蒂夫", tag: "默认皮肤", png: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAxklEQVR42u3XsQnCUBAG4ChuIE7gFPZiY2MX0EJLC8EBxBQBBxAsLLVQsLOxCY6iI7iDA/gsAmJe4PvLyyPJxx0J10h7naTOaSY1DwAAAAAAAAAAAEB1aX27sFnMo3rR1W5vhAAAAAB+n8bjtNYBAAAAAPvAR7rjPFifDLbBej57lXpwdmgH66diGaw/z5kRAgAAAIh4H7je7qXOj4Z9HQAAAACIeB/4luOlCNan6aCS+xghAAAAgP/+B8p+13UAAAAAIOq8AasKHCsXNwYUAAAAAElFTkSuQmCC" },
-  { id: "creeper", name: "苦力怕", tag: "怪物", png: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAA+UlEQVR42u3ZMQrCQBCF4V0RsdA0tmJjJVgKWovX8Q7xDPY2Xkc70cpGEGxsEgKi4HqBnWJwxyD8r9zILh8OmWTiF9uZi+Vxf7oUafdapvs33J8HAAAAAOpNM9X9WIp1P6GEAAAAAOC7PiBdOKzPqo3Gy6Hq99r9J/mIEgIAAACAH/YBKdWtSnJwcSmi69kgU71XUEIAAAAAYNMHpOd7aT6zXx2j6yH46Pp8M1Xd7ykhAAAAADCJ134nluY55bWMHxDiB3f63ST9hxICAAAAAJv3ASnSPOf9Ckn2kcJcCAAAAABs+oB2DiPN77XP8bv8xD8AAAAAAPXnA1QrQcsSUDaKAAAAAElFTkSuQmCC" },
-  { id: "pig", name: "猪", tag: "动物", png: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAvUlEQVR42u3XPQ4BQRQA4F1RCGfgBqLVTFzBRZaTKMQFXESl0YpapVBrRMcFZouJXTJ8r3yZn3yZl/cy5XU7L3KOTpF5AAAAAAAAAAAAAHwvum1f0A9V0vr7fqOEAAAAADKcA6n9PvWcuvmghAAAAADemwN1fXcwmkXz4+Ukmj+EtIunq0U0f1of4xuCEgIAAABoIcrbeecFAAAAAP74P9DUQc/LI20ADXteAAAAAOCH5kBTfV0JAQAAAHw0XoIOFVZJCa9yAAAAAElFTkSuQmCC" },
-  { id: "enderman", name: "末影人", tag: "怪物", png: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAv0lEQVR42u3ZMQrCMBQG4EY6ZBXHLt7CW/UK0is4eqvewcFFXAsOeoGXIdJihO8fX0LKR0LSpmkYhq4my7KE9Zxzt0ZK45ey6/48AAAAAL9Nv/W+bgYAAAAAAAAAAAAAmk26Ta+w4XF+h/XDlML66XoM66XvjXm8h/XnJX7ufkyWEAAAAMAG50Dp/0DtfVHtvX7tOKX+lhAAAAAAAAAAAADA1+lr3+Nr+5sBAAAAgLbPgVLDWvc/ZgAAAACg6XwAN/4qPgjlsrMAAAAASUVORK5CYII=" },
+  { id: "green", name: "绿眼", tag: "默认皮肤", src: "/avatars/green.webp" },
+  { id: "rose", name: "粉发", tag: "默认皮肤", src: "/avatars/rose.webp" },
+  { id: "sheep", name: "羊", tag: "动物", src: "/avatars/sheep.webp" },
+  { id: "table", name: "工作台", tag: "方块", src: "/avatars/table.webp" },
+  { id: "ore", name: "钻石矿", tag: "方块", src: "/avatars/ore.webp" },
+  { id: "steve", name: "史蒂夫", tag: "默认皮肤", src: "/avatars/steve.webp" },
+  { id: "creeper", name: "苦力怕", tag: "怪物", src: "/avatars/creeper.webp" },
+  { id: "pig", name: "猪", tag: "动物", src: "/avatars/pig.webp" },
+  { id: "enderman", name: "末影人", tag: "怪物", src: "/avatars/enderman.webp" },
 ];

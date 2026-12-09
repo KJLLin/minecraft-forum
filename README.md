@@ -21,7 +21,7 @@
 
 - 注册时就能从头像库挑一张脸（9 张里的任意一张），不挑则按用户名分配
 - 用户名 + 密码注册登录，**注册必须填邮箱**（大小写不敏感、一号一邮箱，只在个人页自己可见，不对外暴露、不发验证邮件；0004 之前的老账号可以在「编辑资料」里补填一次，绑上即锁定）；全新部署时**第一个注册的账号自动成为管理员**
-- 头像：没设头像时按用户名哈希从 3 张人脸里固定分一张（同名同脸，换设备也一样）；也可以在个人页从 **9 张原版贴图**里挑一个（绿眼、粉发、史蒂夫、苦力怕、末影人、羊、猪、工作台、钻石矿石），或者上传自己的图
+- 头像：没设头像时按用户名哈希从 3 张人脸里固定分一张（同名同脸，换设备也一样）；也可以在个人页从 **9 张原图**里挑一个（绿眼、粉发、史蒂夫、苦力怕、末影人、羊、猪、工作台、钻石矿石，1080×1080 直接摆着），或者上传自己的图
 - 库里的脸直接裁自游戏原版贴图（`assets/minecraft/textures/entity/`），每张头脸在皮肤里本来就是一比一的 8×8，切出来不做重绘，所以和游戏里一模一样；贴图版权归 Mojang，仅用于这个非商业粉丝站点
 - 上传自己的图时可以选「像素 / 清晰」：像素模式压成 16×16 硬边（约 300 字节，和皮肤一个味道），清晰模式保留细节到 48×48（一张照片约 6–10 KB，细节过多会自动降到 40 或 32）；清晰头像显示时平滑缩放，像素头像保持 `pixelated`
 - 头像以 PNG 存在数据库里（`users.avatar`），服务端校验 PNG 魔数与尺寸（4–64 正方形），字符串上限 12 000 字符
@@ -93,7 +93,7 @@
 | 前端 | Vite 6 + React 19 + TypeScript + React Router 7 |
 | Markdown | marked + DOMPurify |
 | 后端 | 单个 Cloudflare Worker（`worker/index.ts`） |
-| 数据库 | Cloudflare D1（SQLite），9 张表（头像是一列 PNG data URL，不另开对象存储） |
+| 数据库 | Cloudflare D1（SQLite），9 张表（`users.avatar` 存库里头像的路径，或自己传的 PNG data URL，不另开对象存储） |
 | 静态资源 | Workers Assets，SPA fallback，`/api/*` 先走 Worker |
 | 测试 | Vitest（等级/经验规则 + 响应解析/错误分类单测，11 例） |
 | CI | GitHub Actions（类型检查 + 单测 + 构建） |
@@ -213,7 +213,8 @@ migrations/0002_bookmarks.sql 收藏夹表
 seed.sql                     演示数据（8 人 / 10 帖 / 18 回复 / 30 赞 / 6 收藏）
 shared/                      前后端共用的类型与经验规则（含单测）
 worker/                      Worker 路由、认证、帖子、用户、管理 API、RSS/Sitemap
-src/lib/avatar-lib.ts         9 张原版贴图（统一 64×64 PNG data URL）
+src/lib/avatar-lib.ts         9 张头像的路径表（/avatars/*.webp）
+public/avatars/              9 张原图（1080×1080 WebP，一个字节没重编码）
 public/sw.js                 Service Worker：静态资源 cache-first、页面 network-first
 public/_headers              安全响应头与静态资源缓存策略
 public/robots.txt            robots（实际由 Worker 动态补全 Sitemap 域名）

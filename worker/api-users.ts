@@ -21,15 +21,21 @@ const THIRTY_DAYS = 30 * 86400;
 const AVATAR_MAX_CHARS = 12000;
 const PNG_PREFIX = "data:image/png;base64,";
 
+const LIB_AVATAR = /^\/avatars\/[a-z0-9-]{2,24}\.webp$/;
+
 /**
- * Avatars are stored as a PNG data URL: either a built-in 8×8 pixel head, or the
- * user's own photo at 16×16 (pixelated) or 48×48 (kept sharp). Enforce that
- * shape on the server too: a data URL of any other type would happily become an
- * <img src>, and an unbounded string would bloat every thread listing.
+ * An avatar is either a path to one of the nine library pictures under
+ * /avatars/ (plain static files, the originals as uploaded), or the user's own
+ * PNG data URL at 16×16 (pixelated) or 48×48 (kept sharp). Anything else would
+ * happily become an <img src>, so the shape is enforced here as well.
  */
 function validateAvatar(raw: string): string {
   if (raw === "") return "";
-  if (!raw.startsWith(PNG_PREFIX)) throw new HttpError(400, "头像只支持 PNG 图片");
+  if (raw.startsWith("/avatars/")) {
+    if (!LIB_AVATAR.test(raw)) throw new HttpError(400, "头像地址不对");
+    return raw;
+  }
+  if (!raw.startsWith(PNG_PREFIX)) throw new HttpError(400, "头像要么是库里的图，要么是 PNG 图片");
   const b64 = raw.slice(PNG_PREFIX.length);
   if (!/^[A-Za-z0-9+/]+={0,2}$/.test(b64)) throw new HttpError(400, "头像数据不完整，换一张试试");
   if (raw.length > AVATAR_MAX_CHARS) throw new HttpError(413, "头像太大了，压缩后再传");
